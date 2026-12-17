@@ -1,0 +1,91 @@
+import {
+  LayoutDashboard,
+  Briefcase,
+  Calendar,
+  UserPlus,
+  Users,
+  Building2,
+  Handshake,
+  GitBranch,
+  Activity,
+  Clock,
+  Home,
+  Layers,
+  UserCheck,
+  MapPin,
+  FileText,
+  Network,
+  UsersRound,
+  BookOpenCheck,
+  CreditCard,
+  Receipt,
+  Percent,
+  BarChart3,
+  UserCog,
+  ShieldCheck,
+  Settings,
+} from 'lucide-react';
+
+export const NAV_GROUPS = [
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    items: [
+      { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, module: 'dashboard' },
+      { label: 'My Workspace', to: '/workspace', icon: Briefcase, module: 'dashboard' },
+      { label: 'Calendar', to: '/calendar', icon: Calendar, module: 'visits' },
+    ],
+  },
+  {
+    id: 'sales',
+    label: 'Sales & Relationships',
+    items: [
+      { label: 'Leads', to: '/leads', icon: UserPlus, module: 'leads' },
+      { label: 'Contacts', to: '/contacts', icon: Users, module: 'contacts' },
+      { label: 'Companies', to: '/companies', icon: Building2, module: 'contacts' },
+      { label: 'Deals', to: '/deals', icon: Handshake, module: 'deals' },
+      { label: 'Sales Pipeline', to: '/pipeline', icon: GitBranch, module: 'deals' },
+      { label: 'Activities', to: '/activities', icon: Activity, module: 'leads' },
+      { label: 'Follow-ups', to: '/follow-ups', icon: Clock, module: 'leads' },
+    ],
+  },
+  {
+    id: 'operations',
+    label: 'Property Operations',
+    items: [
+      { label: 'Properties', to: '/properties', icon: Home, module: 'properties' },
+      { label: 'Projects', to: '/projects', icon: Layers, module: 'projects' },
+      { label: 'Property Owners', to: '/owners', icon: UserCheck, module: 'properties' },
+      { label: 'Site Visits', to: '/site-visits', icon: MapPin, module: 'visits' },
+      { label: 'Documents', to: '/documents', icon: FileText, module: 'documents' },
+    ],
+  },
+  {
+    id: 'network',
+    label: 'Business Network',
+    items: [
+      { label: 'Brokers & Partners', to: '/brokers', icon: Network, module: 'network' },
+      { label: 'Agents & Teams', to: '/agents', icon: UsersRound, module: 'network' },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'Financial Management',
+    items: [
+      { label: 'Bookings', to: '/bookings', icon: BookOpenCheck, module: 'finance' },
+      { label: 'Payments', to: '/payments', icon: CreditCard, module: 'finance' },
+      { label: 'Invoices', to: '/invoices', icon: Receipt, module: 'finance' },
+      { label: 'Commissions', to: '/commissions', icon: Percent, module: 'finance' },
+    ],
+  },
+  {
+    id: 'management',
+    label: 'Management',
+    items: [
+      { label: 'Reports & Analytics', to: '/reports', icon: BarChart3, module: 'reports' },
+      { label: 'User Management', to: '/users', icon: UserCog, module: 'admin' },
+      { label: 'Roles & Permissions', to: '/roles', icon: ShieldCheck, module: 'admin' },
+      { label: 'Settings', to: '/settings', icon: Settings, module: 'admin' },
+    ],
+  },
+];

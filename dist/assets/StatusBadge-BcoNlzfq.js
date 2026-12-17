@@ -1,0 +1,1 @@
+import{j as r,ab as a}from"./index-3TYBjTaU.js";function o({status:e,className:t="",size:n="sm"}){const s=a[e]||"bg-[#758397]/12 text-[#5B6778] border-[#758397]/20",p=n==="xs"?"px-2 py-0.5 text-[11px]":"px-2.5 py-0.5 text-xs";return r.jsx("span",{className:`inline-flex items-center gap-1 rounded-md border font-medium whitespace-nowrap ${p} ${s} ${t}`,children:e})}export{o as S};
