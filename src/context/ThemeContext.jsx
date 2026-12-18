@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ThemeContext, useTheme } from './themeContextStore';
 
 const STORAGE_KEY = 'skyvista_theme_v1';
 
@@ -136,8 +137,6 @@ function applyThemeToDOM(theme) {
   root.dataset.borderStyle = theme.borderWidth === 0 ? 'none' : 'custom';
 }
 
-const ThemeContext = createContext(null);
-
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
@@ -191,8 +190,4 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useTheme must be used inside ThemeProvider');
-  return ctx;
-}
+export { useTheme };

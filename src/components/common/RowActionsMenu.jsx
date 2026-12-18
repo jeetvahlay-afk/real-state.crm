@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { MoreVertical } from 'lucide-react';
 import { throttle } from '../../utils/performance';
 
@@ -94,41 +95,48 @@ export default function RowActionsMenu({ actions = [], fallback = null }) {
         <MoreVertical className="h-4 w-4" />
       </button>
 
-      {open &&
-        createPortal(
-          <div
-            ref={menuRef}
-            role="menu"
-            style={{
-              top: `${coords.top}px`,
-              left: `${coords.left}px`,
-              transform: coords.openUp ? 'translateY(-100%)' : undefined,
-            }}
-            onClick={(e) => e.stopPropagation()}
-            className="fixed z-50 w-48 rounded-xl border border-edge bg-white p-1.5 shadow-xl"
-          >
-            {visibleActions.map((action) => {
-              const Icon = action.icon;
-              const variantClass = VARIANT_CLASSES[action.variant || 'default'] || VARIANT_CLASSES.default;
-              return (
-                <button
-                  key={action.label}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    action.onClick();
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors ${variantClass}`}
-                >
-                  {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
-                  <span className="truncate">{action.label}</span>
-                </button>
-              );
-            })}
-          </div>,
-          document.body
-        )}
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              ref={menuRef}
+              role="menu"
+              initial={{ opacity: 0, scale: 0.96, y: coords.openUp ? 4 : -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: coords.openUp ? 4 : -4 }}
+              transition={{ duration: 0.12, ease: 'easeOut' }}
+              style={{
+                top: `${coords.top}px`,
+                left: `${coords.left}px`,
+                transform: coords.openUp ? 'translateY(-100%)' : undefined,
+              }}
+              onClick={(e) => e.stopPropagation()}
+              className="fixed z-50 w-48 rounded-xl border border-edge bg-white p-1.5 shadow-xl"
+            >
+              {visibleActions.map((action) => {
+                const Icon = action.icon;
+                const variantClass = VARIANT_CLASSES[action.variant || 'default'] || VARIANT_CLASSES.default;
+                return (
+                  <button
+                    key={action.label}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpen(false);
+                      action.onClick();
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors ${variantClass}`}
+                  >
+                    {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
+                    <span className="truncate">{action.label}</span>
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 }

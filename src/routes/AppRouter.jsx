@@ -35,6 +35,11 @@ const UsersPage = lazy(() => import('../pages/Users/UsersPage'));
 const RolesPage = lazy(() => import('../pages/Users/RolesPage'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage'));
 const ThemePage = lazy(() => import('../pages/Settings/ThemePage'));
+const QuotationsPage = lazy(() => import('../pages/Sales/QuotationsPage'));
+const AvailabilityMatrixPage = lazy(() => import('../pages/Properties/AvailabilityMatrixPage'));
+const HandoverPage = lazy(() => import('../pages/Properties/HandoverPage'));
+const LoansPage = lazy(() => import('../pages/Payments/LoansPage'));
+const CampaignsPage = lazy(() => import('../pages/Brokers/CampaignsPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 function PageSkeleton() {
@@ -304,6 +309,46 @@ export default function AppRouter() {
               element={
                 <RouteGuard module="finance" title="Commissions">
                   <CommissionsPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/quotations"
+              element={
+                <RouteGuard module="deals" title="Cost Sheets & Quotes">
+                  <QuotationsPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/availability"
+              element={
+                <RouteGuard module="projects" title="Availability Matrix">
+                  <AvailabilityMatrixPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/handover"
+              element={
+                <RouteGuard module="properties" title="Possession & Handover">
+                  <HandoverPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/loans"
+              element={
+                <RouteGuard module="finance" title="Home Loans">
+                  <LoansPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/campaigns"
+              element={
+                <RouteGuard module="network" title="Campaigns">
+                  <CampaignsPage />
                 </RouteGuard>
               }
             />

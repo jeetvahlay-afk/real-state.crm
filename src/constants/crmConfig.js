@@ -152,4 +152,13 @@ export const STATUS_BADGE_MAP = {
   Approved: 'bg-teal-600/12 text-teal-600 border-teal-600/20',
   'On Hold': 'bg-warning/15 text-warning-dark border-warning/25',
   Booked: 'bg-navy-900/12 text-navy-900 border-navy-900/25',
+  Sent: 'bg-info/12 text-info-dark border-info/20',
+  Expired: 'bg-danger/12 text-danger-dark border-danger/20',
+  Applied: 'bg-info/12 text-info-dark border-info/20',
+  Sanctioned: 'bg-teal-600/12 text-teal-600 border-teal-600/20',
+  Disbursed: 'bg-success/12 text-success-dark border-success/20',
+  Snagging: 'bg-warning/15 text-warning-dark border-warning/25',
+  'NOC Ready': 'bg-teal-600/12 text-teal-600 border-teal-600/20',
+  'Keys Handed Over': 'bg-success/12 text-success-dark border-success/20',
+  Paused: 'bg-muted/12 text-muted-slate border-muted/20',
 };

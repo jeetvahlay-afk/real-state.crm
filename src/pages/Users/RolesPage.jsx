@@ -6,7 +6,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import AccessRestricted from '../../components/common/AccessRestricted';
 import { useCRM } from '../../context/CRMContext';
 import { PERMISSION_ACTIONS } from '../../constants/crmConfig';
-import { NAV_GROUPS } from '../../constants/navigation';
+import { NAV_GROUPS, getGroupLeafRoutes } from '../../constants/navigation';
 import { APP_ROUTES } from '../../constants/routesConfig';
 
 export default function RolesPage() {
@@ -24,7 +24,10 @@ export default function RolesPage() {
   const [activeTab, setActiveTab] = useState('permissions'); // 'permissions' | 'routes'
 
   const allSidebarRoutes = useMemo(
-    () => NAV_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, groupLabel: g.label }))),
+    () =>
+      NAV_GROUPS.flatMap((g) =>
+        getGroupLeafRoutes(g).map((item) => ({ ...item, groupLabel: g.label }))
+      ),
     []
   );
 
@@ -148,7 +151,7 @@ export default function RolesPage() {
                             {group.label}
                           </td>
                         </tr>
-                        {group.items.map((item) => {
+                        {getGroupLeafRoutes(group).map((item) => {
                           const Icon = item.icon;
                           const granted = getEffectiveRouteActions(
                             activeRoleObj,

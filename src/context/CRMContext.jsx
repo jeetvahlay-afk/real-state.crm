@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { CRMContext, useCRM } from './crmContextStore';
 import {
   SEED_VERSION,
   SEED_ROLES,
@@ -23,6 +24,10 @@ import {
   SEED_ACTIVITIES,
   SEED_NOTIFICATIONS,
   SEED_SETTINGS,
+  SEED_QUOTATIONS,
+  SEED_LOANS,
+  SEED_HANDOVERS,
+  SEED_CAMPAIGNS,
 } from '../data/seedData';
 import { DEAL_STAGES } from '../constants/crmConfig';
 
@@ -35,6 +40,7 @@ function getInitialState() {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.version === SEED_VERSION) {
         return {
+          ...buildFreshSeedState(),
           isAuthenticated: Boolean(parsed.isAuthenticated),
           ...parsed,
         };
@@ -72,14 +78,16 @@ function buildFreshSeedState() {
     activities: SEED_ACTIVITIES,
     notifications: SEED_NOTIFICATIONS,
     settings: SEED_SETTINGS,
+    quotations: SEED_QUOTATIONS,
+    loans: SEED_LOANS,
+    handovers: SEED_HANDOVERS,
+    campaigns: SEED_CAMPAIGNS,
   };
 }
 
 function uid(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
-
-const CRMContext = createContext(null);
 
 export function CRMProvider({ children }) {
   const [state, setState] = useState(getInitialState);
@@ -110,16 +118,6 @@ export function CRMProvider({ children }) {
     [state.roles, activeUser]
   );
 
-  const can = useCallback(
-    (moduleId, action = 'view') => {
-      if (!activeRole) return true;
-      const perms = activeRole.permissions?.[moduleId];
-      if (!perms) return false;
-      return perms.includes(action);
-    },
-    [activeRole]
-  );
-
   const getEffectiveRouteActions = useCallback((role, routePath, moduleId) => {
     if (!role) return ['view', 'create', 'edit', 'delete', 'export', 'assign'];
     const custom = role.routePermissions?.[routePath];
@@ -138,6 +136,40 @@ export function CRMProvider({ children }) {
       return getEffectiveRouteActions(role, routePath, moduleId);
     },
     [getEffectiveRouteActions]
+  );
+
+  const can = useCallback(
+    (moduleId, action = 'view') => {
+      if (!activeRole) return true;
+      const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+      const basePath = '/' + (pathname.split('/')[1] || '');
+      const hasUserOverride =
+        Array.isArray(activeUser?.routePermissions?.[pathname]) ||
+        Array.isArray(activeUser?.routePermissions?.[basePath]);
+      const hasRoleOverride =
+        Array.isArray(activeRole?.routePermissions?.[pathname]) ||
+        Array.isArray(activeRole?.routePermissions?.[basePath]);
+
+      if (hasUserOverride || hasRoleOverride) {
+        const targetPath =
+          Array.isArray(activeUser?.routePermissions?.[pathname]) ||
+          Array.isArray(activeRole?.routePermissions?.[pathname])
+            ? pathname
+            : basePath;
+        const routeActions = getEffectiveUserRouteActions(
+          activeUser,
+          activeRole,
+          targetPath,
+          moduleId
+        );
+        return routeActions.includes(action);
+      }
+
+      const perms = activeRole.permissions?.[moduleId];
+      if (!perms) return false;
+      return perms.includes(action);
+    },
+    [activeUser, activeRole, getEffectiveUserRouteActions]
   );
 
   const canAccessRoute = useCallback(
@@ -1063,6 +1095,88 @@ export function CRMProvider({ children }) {
     toast.success('Workspace settings saved');
   }, []);
 
+  const createQuotation = useCallback((payload) => {
+    const record = {
+      id: uid('qt'),
+      code: `QT-2026-${Math.floor(510 + Math.random() * 480)}`,
+      status: 'Draft',
+      ...payload,
+    };
+    setState((prev) => ({ ...prev, quotations: [record, ...(prev.quotations || [])] }));
+    toast.success(`Quotation ${record.code} created`);
+    return record;
+  }, []);
+
+  const updateQuotation = useCallback((id, updates) => {
+    setState((prev) => ({
+      ...prev,
+      quotations: (prev.quotations || []).map((q) => (q.id === id ? { ...q, ...updates } : q)),
+    }));
+    toast.success('Quotation updated');
+  }, []);
+
+  const createLoan = useCallback((payload) => {
+    const record = {
+      id: uid('ln'),
+      code: `LN-2026-${Math.floor(110 + Math.random() * 880)}`,
+      status: 'Applied',
+      ...payload,
+    };
+    setState((prev) => ({ ...prev, loans: [record, ...(prev.loans || [])] }));
+    toast.success(`Loan ${record.code} added`);
+    return record;
+  }, []);
+
+  const updateLoan = useCallback((id, updates) => {
+    setState((prev) => ({
+      ...prev,
+      loans: (prev.loans || []).map((l) => (l.id === id ? { ...l, ...updates } : l)),
+    }));
+    toast.success('Loan status updated');
+  }, []);
+
+  const createHandover = useCallback((payload) => {
+    const record = {
+      id: uid('ho'),
+      code: `HO-2026-${Math.floor(210 + Math.random() * 780)}`,
+      status: 'Snagging',
+      snagItemsOpen: 0,
+      nocCleared: false,
+      ...payload,
+    };
+    setState((prev) => ({ ...prev, handovers: [record, ...(prev.handovers || [])] }));
+    toast.success(`Handover ${record.code} created`);
+    return record;
+  }, []);
+
+  const updateHandover = useCallback((id, updates) => {
+    setState((prev) => ({
+      ...prev,
+      handovers: (prev.handovers || []).map((h) => (h.id === id ? { ...h, ...updates } : h)),
+    }));
+    toast.success('Handover updated');
+  }, []);
+
+  const createCampaign = useCallback((payload) => {
+    const record = {
+      id: uid('cmp'),
+      status: 'Active',
+      spent: 0,
+      ...payload,
+    };
+    setState((prev) => ({ ...prev, campaigns: [record, ...(prev.campaigns || [])] }));
+    toast.success(`Campaign "${record.name}" launched`);
+    return record;
+  }, []);
+
+  const updateCampaign = useCallback((id, updates) => {
+    setState((prev) => ({
+      ...prev,
+      campaigns: (prev.campaigns || []).map((c) => (c.id === id ? { ...c, ...updates } : c)),
+    }));
+    toast.success('Campaign updated');
+  }, []);
+
   // --- DERIVED METRICS (100% connected to records) ---
   const metrics = useMemo(() => {
     const totalProperties = state.properties.length;
@@ -1182,6 +1296,14 @@ export function CRMProvider({ children }) {
       toggleUserRouteAction,
       resetUserRoutePermissions,
       updateSettings,
+      createQuotation,
+      updateQuotation,
+      createLoan,
+      updateLoan,
+      createHandover,
+      updateHandover,
+      createCampaign,
+      updateCampaign,
     }),
     [
       state,
@@ -1241,14 +1363,18 @@ export function CRMProvider({ children }) {
       toggleUserRouteAction,
       resetUserRoutePermissions,
       updateSettings,
+      createQuotation,
+      updateQuotation,
+      createLoan,
+      updateLoan,
+      createHandover,
+      updateHandover,
+      createCampaign,
+      updateCampaign,
     ]
   );
 
   return <CRMContext.Provider value={value}>{children}</CRMContext.Provider>;
 }
 
-export function useCRM() {
-  const ctx = useContext(CRMContext);
-  if (!ctx) throw new Error('useCRM must be used within CRMProvider');
-  return ctx;
-}
+export { useCRM };

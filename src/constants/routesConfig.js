@@ -63,6 +63,7 @@ export const APP_ROUTES = [
   { path: '/deals', title: 'Deals', group: 'Sales & Relationships', module: 'deals', action: 'view', description: 'Deal records, closing probabilities, and booking conversion' },
   { path: '/deals/:dealId', title: 'Deal Detail', group: 'Sales & Relationships', module: 'deals', action: 'view', description: 'Deal workspace, notes, and booking workflow' },
   { path: '/pipeline', title: 'Sales Pipeline', group: 'Sales & Relationships', module: 'deals', action: 'view', description: 'Interactive drag-and-drop Kanban pipeline' },
+  { path: '/quotations', title: 'Cost Sheets & Quotes', group: 'Sales & Relationships', module: 'deals', action: 'view', description: 'Itemised property quotations and GST cost sheets' },
   { path: '/activities', title: 'Activities', group: 'Sales & Relationships', module: 'leads', action: 'view', description: 'Calls, notes, site visits, and status logs' },
   { path: '/follow-ups', title: 'Follow-ups', group: 'Sales & Relationships', module: 'leads', action: 'view', description: 'Pending customer follow-ups queue' },
 
@@ -70,16 +71,20 @@ export const APP_ROUTES = [
   { path: '/properties/:propertyId', title: 'Property Detail', group: 'Property Operations', module: 'properties', action: 'view', description: 'Gallery, specifications, owner, and inquiries' },
   { path: '/projects', title: 'Projects', group: 'Property Operations', module: 'projects', action: 'view', description: 'Developer projects and construction progress' },
   { path: '/projects/:projectId', title: 'Project Detail', group: 'Property Operations', module: 'projects', action: 'view', description: 'Towers, floors, and unit inventory explorer' },
+  { path: '/availability', title: 'Availability Matrix', group: 'Property Operations', module: 'projects', action: 'view', description: 'Interactive tower and unit availability grid' },
   { path: '/owners', title: 'Property Owners', group: 'Property Operations', module: 'properties', action: 'view', description: 'Landlords, developers, and listing mandates' },
+  { path: '/handover', title: 'Possession & Handover', group: 'Property Operations', module: 'properties', action: 'view', description: 'Snagging, NOC clearance, and key handover tracker' },
   { path: '/site-visits', title: 'Site Visits', group: 'Property Operations', module: 'visits', action: 'view', description: 'Schedule, complete, reschedule, and cancel visits' },
   { path: '/documents', title: 'Documents', group: 'Property Operations', module: 'documents', action: 'view', description: 'Deeds, KYC, agreements, and receipts' },
 
   { path: '/brokers', title: 'Brokers & Partners', group: 'Business Network', module: 'network', action: 'view', description: 'Channel partner firms, referrals, and commission rates' },
   { path: '/agents', title: 'Agents & Teams', group: 'Business Network', module: 'network', action: 'view', description: 'Regional sales squads and advisor targets' },
+  { path: '/campaigns', title: 'Campaigns', group: 'Business Network', module: 'network', action: 'view', description: 'Marketing campaign ROI and lead attribution' },
 
   { path: '/bookings', title: 'Bookings', group: 'Financial Management', module: 'finance', action: 'view', description: 'Property reservations and payment plans' },
   { path: '/payments', title: 'Payments', group: 'Financial Management', module: 'finance', action: 'view', description: 'Installment collections and outstanding balances' },
   { path: '/invoices', title: 'Invoices', group: 'Financial Management', module: 'finance', action: 'view', description: 'Demand notes and printable receipts' },
+  { path: '/loans', title: 'Home Loans', group: 'Financial Management', module: 'finance', action: 'view', description: 'Bank mortgage applications and disbursements' },
   { path: '/commissions', title: 'Commissions', group: 'Financial Management', module: 'finance', action: 'view', description: 'Agent and broker payouts' },
 
   { path: '/reports', title: 'Reports & Analytics', group: 'Management', module: 'reports', action: 'view', description: 'Revenue, conversion, source, and advisor charts' },

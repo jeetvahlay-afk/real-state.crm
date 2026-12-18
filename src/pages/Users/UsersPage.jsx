@@ -9,7 +9,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import AccessRestricted from '../../components/common/AccessRestricted';
 import { useCRM } from '../../context/CRMContext';
 import { PERMISSION_ACTIONS } from '../../constants/crmConfig';
-import { NAV_GROUPS } from '../../constants/navigation';
+import { NAV_GROUPS, getGroupLeafRoutes } from '../../constants/navigation';
 import { getInitials } from '../../utils/formatters';
 
 export default function UsersPage() {
@@ -467,7 +467,7 @@ export default function UsersPage() {
                           {group.label}
                         </td>
                       </tr>
-                      {group.items.map((item) => {
+                      {getGroupLeafRoutes(group).map((item) => {
                         const Icon = item.icon;
                         const isCustom = Array.isArray(targetUser.routePermissions?.[item.to]);
                         const granted = getEffectiveUserRouteActions(
