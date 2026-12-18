@@ -15,12 +15,12 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }) {
-  const { can } = useCRM();
+  const { canAccessRoute } = useCRM();
   const navigate = useNavigate();
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => can(item.module, 'view')),
+    items: group.items.filter((item) => canAccessRoute(item.to, item.module)),
   })).filter((group) => group.items.length > 0);
 
   const sidebarContent = (isMobile = false) => {

@@ -61,14 +61,15 @@ function RequireAuth({ children }) {
 }
 
 function RouteGuard({ module, title, children }) {
-  const { can } = useCRM();
+  const { canAccessRoute } = useCRM();
+  const location = useLocation();
 
   useEffect(() => {
     document.title = title ? `${title} | SkyVista CRM` : 'SkyVista CRM';
   }, [title]);
 
-  if (module && !can(module, 'view')) {
-    return <AccessRestricted moduleName={title || module} />;
+  if (!canAccessRoute(location.pathname, module)) {
+    return <AccessRestricted />;
   }
   return children;
 }

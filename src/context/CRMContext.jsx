@@ -85,11 +85,19 @@ export function CRMProvider({ children }) {
   const [state, setState] = useState(getInitialState);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota errors
-    }
+    const save = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // ignore quota errors
+      }
+    };
+    const timer = setTimeout(save, 250);
+    window.addEventListener('beforeunload', save);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('beforeunload', save);
+    };
   }, [state]);
 
   const activeUser = useMemo(
@@ -110,6 +118,35 @@ export function CRMProvider({ children }) {
       return perms.includes(action);
     },
     [activeRole]
+  );
+
+  const getEffectiveRouteActions = useCallback((role, routePath, moduleId) => {
+    if (!role) return ['view', 'create', 'edit', 'delete', 'export', 'assign'];
+    const custom = role.routePermissions?.[routePath];
+    const base = Array.isArray(custom) ? custom : role.permissions?.[moduleId] || [];
+    const hidden = role.hiddenRoutes || [];
+    if (hidden.includes(routePath)) {
+      return base.filter((a) => a !== 'view');
+    }
+    return base;
+  }, []);
+
+  const getEffectiveUserRouteActions = useCallback(
+    (user, role, routePath, moduleId) => {
+      const userCustom = user?.routePermissions?.[routePath];
+      if (Array.isArray(userCustom)) return userCustom;
+      return getEffectiveRouteActions(role, routePath, moduleId);
+    },
+    [getEffectiveRouteActions]
+  );
+
+  const canAccessRoute = useCallback(
+    (routePath, moduleId) => {
+      if (!activeRole) return true;
+      const actions = getEffectiveUserRouteActions(activeUser, activeRole, routePath, moduleId);
+      return actions.includes('view');
+    },
+    [activeUser, activeRole, getEffectiveUserRouteActions]
   );
 
   const appendActivity = useCallback((prev, entry) => {
@@ -937,6 +974,87 @@ export function CRMProvider({ children }) {
     toast.success('Role permission updated');
   }, []);
 
+  const toggleRoleRoute = useCallback((roleId, routePath) => {
+    setState((prev) => ({
+      ...prev,
+      roles: prev.roles.map((r) => {
+        if (r.id !== roleId) return r;
+        const hidden = r.hiddenRoutes || [];
+        const next = hidden.includes(routePath)
+          ? hidden.filter((p) => p !== routePath)
+          : [...hidden, routePath];
+        return { ...r, hiddenRoutes: next };
+      }),
+    }));
+    toast.success('Route visibility updated');
+  }, []);
+
+  const toggleRoleRouteAction = useCallback((roleId, routePath, moduleId, action) => {
+    setState((prev) => ({
+      ...prev,
+      roles: prev.roles.map((r) => {
+        if (r.id !== roleId) return r;
+        const routePerms = r.routePermissions || {};
+        const hidden = r.hiddenRoutes || [];
+        const base = Array.isArray(routePerms[routePath])
+          ? routePerms[routePath]
+          : r.permissions?.[moduleId] || [];
+        const current = hidden.includes(routePath) ? base.filter((a) => a !== 'view') : base;
+        const next = current.includes(action)
+          ? current.filter((a) => a !== action)
+          : [...current, action];
+        const nextHidden =
+          action === 'view'
+            ? next.includes('view')
+              ? hidden.filter((p) => p !== routePath)
+              : hidden.includes(routePath)
+              ? hidden
+              : [...hidden, routePath]
+            : hidden;
+        return {
+          ...r,
+          hiddenRoutes: nextHidden,
+          routePermissions: { ...routePerms, [routePath]: next },
+        };
+      }),
+    }));
+    toast.success('Permission updated');
+  }, []);
+
+  const toggleUserRouteAction = useCallback((userId, routePath, moduleId, action) => {
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) => {
+        if (u.id !== userId) return u;
+        const role = prev.roles.find((r) => r.id === u.roleId);
+        const routePerms = u.routePermissions || {};
+        const current = Array.isArray(routePerms[routePath])
+          ? routePerms[routePath]
+          : getEffectiveRouteActions(role, routePath, moduleId);
+        const next = current.includes(action)
+          ? current.filter((a) => a !== action)
+          : [...current, action];
+        return {
+          ...u,
+          routePermissions: { ...routePerms, [routePath]: next },
+        };
+      }),
+    }));
+    toast.success('User permission updated');
+  }, [getEffectiveRouteActions]);
+
+  const resetUserRoutePermissions = useCallback((userId) => {
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) => {
+        if (u.id !== userId) return u;
+        const { routePermissions: _removed, ...rest } = u;
+        return rest;
+      }),
+    }));
+    toast.success('Reset to role defaults');
+  }, []);
+
   const updateSettings = useCallback((updates) => {
     setState((prev) => ({
       ...prev,
@@ -1011,6 +1129,7 @@ export function CRMProvider({ children }) {
       activeUser,
       activeRole,
       can,
+      canAccessRoute,
       metrics,
       switchActiveUser,
       loginUser,
@@ -1056,6 +1175,12 @@ export function CRMProvider({ children }) {
       updateUser,
       deleteUser,
       toggleRolePermission,
+      toggleRoleRoute,
+      toggleRoleRouteAction,
+      getEffectiveRouteActions,
+      getEffectiveUserRouteActions,
+      toggleUserRouteAction,
+      resetUserRoutePermissions,
       updateSettings,
     }),
     [
@@ -1063,6 +1188,7 @@ export function CRMProvider({ children }) {
       activeUser,
       activeRole,
       can,
+      canAccessRoute,
       metrics,
       switchActiveUser,
       loginUser,
@@ -1108,6 +1234,12 @@ export function CRMProvider({ children }) {
       updateUser,
       deleteUser,
       toggleRolePermission,
+      toggleRoleRoute,
+      toggleRoleRouteAction,
+      getEffectiveRouteActions,
+      getEffectiveUserRouteActions,
+      toggleUserRouteAction,
+      resetUserRoutePermissions,
       updateSettings,
     ]
   );

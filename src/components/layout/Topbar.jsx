@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCRM } from '../../context/CRMContext';
+import { useDebouncedValue } from '../../utils/performance';
 import { formatINRCompact, getInitials } from '../../utils/formatters';
 
 export default function Topbar({ onOpenMobileMenu }) {
@@ -37,6 +38,7 @@ export default function Topbar({ onOpenMobileMenu }) {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(searchQuery, 150);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -77,7 +79,7 @@ export default function Topbar({ onOpenMobileMenu }) {
   }, []);
 
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     if (!q) return [];
     const results = [];
 
@@ -171,7 +173,7 @@ export default function Topbar({ onOpenMobileMenu }) {
       );
 
     return results;
-  }, [searchQuery, leads, properties, contacts, deals, projects, brokers]);
+  }, [debouncedQuery, leads, properties, contacts, deals, projects, brokers]);
 
   const quickActions = [
     { label: 'New Lead', icon: UserPlus, route: '/leads?create=1' },

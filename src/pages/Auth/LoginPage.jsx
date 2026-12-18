@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -13,8 +13,9 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import LoginCharacter3D from '../../components/auth/LoginCharacter3D';
 import { useCRM } from '../../context/CRMContext';
+
+const LoginCharacter3D = lazy(() => import('../../components/auth/LoginCharacter3D'));
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -165,13 +166,21 @@ export default function LoginPage() {
 
         {/* 3D Canvas */}
         <div className="relative z-10 my-2 h-[200px] sm:my-4 sm:h-[280px] lg:h-auto lg:min-h-[420px] lg:flex-1">
-          <LoginCharacter3D
-            focusField={focusField}
-            emailLength={mode === 'create' ? name.length + email.length : email.length}
-            showPassword={showPassword}
-            authState={authState}
-            roleId={activeCharacterRoleId}
-          />
+          <Suspense
+            fallback={
+              <div className="flex h-full w-full items-center justify-center">
+                <div className="h-28 w-28 animate-pulse rounded-full bg-teal-500/15 ring-1 ring-teal-500/30" />
+              </div>
+            }
+          >
+            <LoginCharacter3D
+              focusField={focusField}
+              emailLength={mode === 'create' ? name.length + email.length : email.length}
+              showPassword={showPassword}
+              authState={authState}
+              roleId={activeCharacterRoleId}
+            />
+          </Suspense>
         </div>
 
         {/* Bottom Status Bar */}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreVertical } from 'lucide-react';
+import { throttle } from '../../utils/performance';
 
 const VARIANT_CLASSES = {
   default: 'text-ink hover:bg-canvas',
@@ -21,6 +22,7 @@ export default function RowActionsMenu({ actions = [], fallback = null }) {
     if (!open) return undefined;
 
     const close = () => setOpen(false);
+    const throttledClose = throttle(close, 120);
     const onMouseDown = (e) => {
       if (
         triggerRef.current?.contains(e.target) ||
@@ -36,14 +38,14 @@ export default function RowActionsMenu({ actions = [], fallback = null }) {
 
     document.addEventListener('mousedown', onMouseDown);
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
+    window.addEventListener('scroll', throttledClose, true);
+    window.addEventListener('resize', throttledClose);
 
     return () => {
       document.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', throttledClose, true);
+      window.removeEventListener('resize', throttledClose);
     };
   }, [open]);
 

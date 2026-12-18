@@ -93,7 +93,7 @@ export const PROJECT_STATUSES = [
 export const UNIT_STATUSES = ['Available', 'On Hold', 'Reserved', 'Booked', 'Sold'];
 
 export const PERMISSION_MODULES = [
-  { id: 'dashboard', label: 'Dashboard & Workspace' },
+  { id: 'dashboard', label: 'Dashboard, Workspace & Theme' },
   { id: 'leads', label: 'Leads & Follow-ups' },
   { id: 'contacts', label: 'Contacts & Companies' },
   { id: 'properties', label: 'Properties & Owners' },

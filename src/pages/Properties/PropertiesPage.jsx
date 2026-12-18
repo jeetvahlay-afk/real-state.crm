@@ -361,6 +361,8 @@ export default function PropertiesPage() {
                 <img
                   src={prop.imageUrl}
                   alt={prop.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <span className="absolute left-2.5 top-2.5 rounded-md bg-navy-900/85 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">

@@ -85,5 +85,6 @@ export const APP_ROUTES = [
   { path: '/reports', title: 'Reports & Analytics', group: 'Management', module: 'reports', action: 'view', description: 'Revenue, conversion, source, and advisor charts' },
   { path: '/users', title: 'User Management', group: 'Management', module: 'admin', action: 'view', description: 'Create, edit, activate/deactivate, and assign roles' },
   { path: '/roles', title: 'Roles & Route Access', group: 'Management', module: 'admin', action: 'view', description: 'RBAC permissions matrix and route access control' },
+  { path: '/theme', title: 'Theme & Style', group: 'Management', module: 'dashboard', action: 'view', description: 'Color presets, borders, depth, and typography customizer' },
   { path: '/settings', title: 'Settings', group: 'Management', module: 'admin', action: 'view', description: 'Organization profile and pipeline configuration' },
 ];

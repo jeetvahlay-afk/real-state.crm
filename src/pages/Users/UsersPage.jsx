@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Edit2, LogIn, Plus, Power, Search, Trash2, UserPlus } from 'lucide-react';
+import { Edit2, LogIn, Plus, Power, RotateCcw, Search, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import RowActionsMenu from '../../components/common/RowActionsMenu';
@@ -8,6 +8,8 @@ import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import AccessRestricted from '../../components/common/AccessRestricted';
 import { useCRM } from '../../context/CRMContext';
+import { PERMISSION_ACTIONS } from '../../constants/crmConfig';
+import { NAV_GROUPS } from '../../constants/navigation';
 import { getInitials } from '../../utils/formatters';
 
 export default function UsersPage() {
@@ -21,6 +23,9 @@ export default function UsersPage() {
     updateUser,
     deleteUser,
     switchActiveUser,
+    getEffectiveUserRouteActions,
+    toggleUserRouteAction,
+    resetUserRoutePermissions,
   } = useCRM();
 
   const [query, setQuery] = useState('');
@@ -28,6 +33,7 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [rightsUserId, setRightsUserId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const [form, setForm] = useState({
@@ -194,6 +200,12 @@ export default function UsersPage() {
                   variant: 'teal',
                   onClick: () => switchActiveUser(row.id),
                 },
+              {
+                label: 'Rights & Routes',
+                icon: ShieldCheck,
+                variant: 'teal',
+                onClick: () => setRightsUserId(row.id),
+              },
               {
                 label: 'Edit user',
                 icon: Edit2,
@@ -400,6 +412,111 @@ export default function UsersPage() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={!!rightsUserId}
+        onClose={() => setRightsUserId(null)}
+        title={`Rights & Routes: ${users.find((u) => u.id === rightsUserId)?.name || ''}`}
+        size="xl"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => rightsUserId && resetUserRoutePermissions(rightsUserId)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset to Role Default
+            </button>
+            <button
+              type="button"
+              onClick={() => setRightsUserId(null)}
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+            >
+              Done
+            </button>
+          </>
+        }
+      >
+        {(() => {
+          const targetUser = users.find((u) => u.id === rightsUserId);
+          if (!targetUser) return null;
+          const targetRole = roles.find((r) => r.id === targetUser.roleId);
+          return (
+            <div className="overflow-x-auto rounded-lg border border-edge">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase text-muted">
+                    <th className="px-4 py-3">Sidebar Route</th>
+                    {PERMISSION_ACTIONS.map((act) => (
+                      <th key={act} className="px-3 py-3 text-center capitalize">
+                        {act}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-edge">
+                  {NAV_GROUPS.map((group) => (
+                    <React.Fragment key={group.id}>
+                      <tr className="bg-canvas/70">
+                        <td
+                          colSpan={PERMISSION_ACTIONS.length + 1}
+                          className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted"
+                        >
+                          {group.label}
+                        </td>
+                      </tr>
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const isCustom = Array.isArray(targetUser.routePermissions?.[item.to]);
+                        const granted = getEffectiveUserRouteActions(
+                          targetUser,
+                          targetRole,
+                          item.to,
+                          item.module
+                        );
+                        return (
+                          <tr key={item.to} className="hover:bg-canvas/40">
+                            <td className="px-4 py-2.5">
+                              <div className="flex items-center gap-2">
+                                <Icon className="h-4 w-4 shrink-0 text-muted" />
+                                <span className="font-medium text-ink">{item.label}</span>
+                                {isCustom && (
+                                  <span className="rounded bg-teal-600/12 px-1.5 py-0.5 text-[10px] font-semibold text-teal-600">
+                                    Custom
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            {PERMISSION_ACTIONS.map((act) => (
+                              <td key={act} className="px-3 py-2.5 text-center">
+                                <input
+                                  type="checkbox"
+                                  checked={granted.includes(act)}
+                                  onChange={() =>
+                                    toggleUserRouteAction(
+                                      targetUser.id,
+                                      item.to,
+                                      item.module,
+                                      act
+                                    )
+                                  }
+                                  aria-label={`${targetUser.name} ${item.label} ${act}`}
+                                  className="h-4 w-4 cursor-pointer rounded border-edge accent-teal-600"
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
       </Modal>
 
       <ConfirmDialog
