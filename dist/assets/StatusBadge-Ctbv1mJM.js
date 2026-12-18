@@ -1,1 +1,0 @@
-import{j as p,aa as r}from"./index-nVVOrOUn.js";function x({status:e,className:t="",size:s="sm"}){const a=r[e]||"bg-muted/12 text-muted-slate border-muted/20",n=s==="xs"?"px-2 py-0.5 text-[11px]":"px-2.5 py-0.5 text-xs";return p.jsx("span",{className:`inline-flex items-center gap-1 rounded-md border font-medium whitespace-nowrap ${n} ${a} ${t}`,children:e})}export{x as S};

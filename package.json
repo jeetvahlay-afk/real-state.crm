@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "node scripts/dev.js",
+    "build": "npm --prefix server install && node node_modules/vite/bin/vite.js build",
+    "start": "node server/index.js",
+    "preview": "node node_modules/vite/bin/vite.js preview",
     "lint": "eslint ."
   },
   "dependencies": {

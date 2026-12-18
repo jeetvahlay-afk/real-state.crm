@@ -2,7 +2,14 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { LeadModel, PropertyModel, DealModel } from './models/crmModels.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.resolve(__dirname, '../dist');
 
 dotenv.config();
 
@@ -55,6 +62,13 @@ app.patch('/api/deals/:id/stage', async (req, res) => {
   if (!updated) return res.status(404).json({ message: 'Deal not found' });
   res.json(updated);
 });
+
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
 
 async function start() {
   const uri = process.env.MONGODB_URI;
