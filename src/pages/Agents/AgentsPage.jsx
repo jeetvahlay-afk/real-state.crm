@@ -16,8 +16,8 @@ export default function AgentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Agents & Sales Teams"
-        breadcrumbs={[{ label: 'Business Network', to: '/dashboard' }, { label: 'Agents & Teams' }]}
+        title="Agents & Teams"
+        badge={`${users.length} advisors`}
       />
 
       {/* Regional Teams */}
@@ -36,31 +36,31 @@ export default function AgentsPage() {
             : 0;
 
           return (
-            <div key={team.id} className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-3">
+            <div key={team.id} className="rounded-xl border border-edge bg-white p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#078C91]/10 text-[#078C91]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600/10 text-teal-600">
                   <UsersRound className="h-4 w-4" />
                 </div>
-                <span className="rounded-md bg-[#F5F7FA] px-2 py-0.5 text-[11px] font-semibold text-[#102B46]">
+                <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-semibold text-navy-900">
                   {members.length} Members
                 </span>
               </div>
               <div>
-                <h3 className="font-display text-sm font-bold text-[#172B45]">{team.name}</h3>
-                <p className="text-[11px] text-[#758397]">{team.region}</p>
+                <h3 className="font-display text-sm font-bold text-ink">{team.name}</h3>
+                <p className="text-[11px] text-muted">{team.region}</p>
               </div>
-              <div className="text-xs text-[#758397]">
-                Lead: <strong className="text-[#172B45]">{manager?.name || '—'}</strong>
+              <div className="text-xs text-muted">
+                Lead: <strong className="text-ink">{manager?.name || '-'}</strong>
               </div>
               <div>
                 <div className="mb-1 flex justify-between text-[11px]">
-                  <span className="text-[#758397]">
+                  <span className="text-muted">
                     {formatINRCompact(achieved)} / {formatINRCompact(team.monthlyTarget)}
                   </span>
-                  <span className="font-semibold text-[#078C91]">{pct}%</span>
+                  <span className="font-semibold text-teal-600">{pct}%</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#F0F3F7]">
-                  <div className="h-full rounded-full bg-[#078C91]" style={{ width: `${pct}%` }} />
+                <div className="h-2 w-full overflow-hidden rounded-full bg-canvas-alt">
+                  <div className="h-full rounded-full bg-teal-600" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </div>
@@ -69,17 +69,17 @@ export default function AgentsPage() {
       </div>
 
       {/* Advisor Directory & Performance */}
-      <div className="rounded-xl border border-[#E7ECF2] bg-white overflow-hidden">
-        <div className="border-b border-[#E7ECF2] px-5 py-4 flex items-center gap-2">
-          <Award className="h-4 w-4 text-[#078C91]" />
-          <h2 className="font-display text-sm font-semibold text-[#172B45]">
+      <div className="rounded-xl border border-edge bg-white overflow-hidden">
+        <div className="border-b border-edge px-5 py-4 flex items-center gap-2">
+          <Award className="h-4 w-4 text-teal-600" />
+          <h2 className="font-display text-sm font-semibold text-ink">
             Advisor Workload & Closed Revenue
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-[#E7ECF2] bg-[#F5F7FA]/80 text-[11px] font-semibold uppercase tracking-wider text-[#758397]">
+              <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 <th className="px-4 py-3">Advisor</th>
                 <th className="px-4 py-3">Role / Team</th>
                 <th className="px-4 py-3 text-right">Assigned Leads</th>
@@ -89,7 +89,7 @@ export default function AgentsPage() {
                 <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7ECF2]">
+            <tbody className="divide-y divide-edge">
               {users.map((u) => {
                 const role = roles.find((r) => r.id === u.roleId);
                 const team = teams.find((t) => t.id === u.teamId);
@@ -106,26 +106,26 @@ export default function AgentsPage() {
                   .reduce((s, d) => s + d.value, 0);
 
                 return (
-                  <tr key={u.id} className="hover:bg-[#F5F7FA]/50">
+                  <tr key={u.id} className="hover:bg-canvas/50">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#102B46] text-[11px] font-bold text-white">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-900 text-[11px] font-bold text-white">
                           {getInitials(u.name)}
                         </div>
                         <div>
-                          <div className="font-semibold text-[#172B45]">{u.name}</div>
-                          <div className="text-[11px] text-[#758397]">{u.title}</div>
+                          <div className="font-semibold text-ink">{u.name}</div>
+                          <div className="text-[11px] text-muted">{u.title}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="text-xs font-medium text-[#172B45]">{role?.name}</div>
-                      <div className="text-[11px] text-[#758397]">{team?.name || '—'}</div>
+                      <div className="text-xs font-medium text-ink">{role?.name}</div>
+                      <div className="text-[11px] text-muted">{team?.name || '-'}</div>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums font-medium">{leadCount}</td>
                     <td className="px-4 py-3 text-right tabular-nums font-medium">{visitCount}</td>
                     <td className="px-4 py-3 text-right tabular-nums font-medium">{openDeals}</td>
-                    <td className="px-4 py-3 text-right tabular-nums font-bold text-[#102B46]">
+                    <td className="px-4 py-3 text-right tabular-nums font-bold text-navy-900">
                       {wonVal ? formatINRCompact(wonVal) : '₹0'}
                     </td>
                     <td className="px-4 py-3">

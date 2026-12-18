@@ -14,12 +14,12 @@ export default function ContactDetailPage() {
   const contact = contacts.find((c) => c.id === contactId);
   if (!contact) {
     return (
-      <div className="rounded-xl border border-[#E7ECF2] bg-white p-10 text-center">
-        <p className="text-sm font-semibold text-[#172B45]">Contact not found</p>
+      <div className="rounded-xl border border-edge bg-white p-10 text-center">
+        <p className="text-sm font-semibold text-ink">Contact not found</p>
         <button
           type="button"
           onClick={() => navigate('/contacts')}
-          className="mt-4 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+          className="mt-4 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
         >
           Back to Contacts
         </button>
@@ -36,13 +36,11 @@ export default function ContactDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={contact.name}
-        subtitle={`${contact.types.join(', ')} · ${contact.city}`}
-        breadcrumbs={[{ label: 'Contacts', to: '/contacts' }, { label: contact.name }]}
         actions={
           <button
             type="button"
             onClick={() => navigate('/contacts')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7ECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B45]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-white px-3.5 py-2 text-xs font-semibold text-ink"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
@@ -52,38 +50,38 @@ export default function ContactDetailPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-4">
+          <div className="rounded-xl border border-edge bg-white p-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#102B46] text-sm font-bold text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-white">
                 {getInitials(contact.name)}
               </div>
               <div>
-                <div className="font-display text-base font-bold text-[#172B45]">{contact.name}</div>
-                <div className="text-xs text-[#758397]">{company?.name || 'Individual Client'}</div>
+                <div className="font-display text-base font-bold text-ink">{contact.name}</div>
+                <div className="text-xs text-muted">{company?.name || 'Individual Client'}</div>
               </div>
             </div>
-            <div className="space-y-2 border-t border-[#E7ECF2] pt-3 text-xs">
-              <div className="flex items-center gap-2 text-[#172B45]">
-                <Phone className="h-4 w-4 text-[#078C91]" />
+            <div className="space-y-2 border-t border-edge pt-3 text-xs">
+              <div className="flex items-center gap-2 text-ink">
+                <Phone className="h-4 w-4 text-teal-600" />
                 {contact.phone}
               </div>
-              <div className="flex items-center gap-2 text-[#172B45]">
-                <Mail className="h-4 w-4 text-[#078C91]" />
-                {contact.email || '—'}
+              <div className="flex items-center gap-2 text-ink">
+                <Mail className="h-4 w-4 text-teal-600" />
+                {contact.email || '-'}
               </div>
-              <div className="flex items-center gap-2 text-[#172B45]">
-                <MapPin className="h-4 w-4 text-[#078C91]" />
+              <div className="flex items-center gap-2 text-ink">
+                <MapPin className="h-4 w-4 text-teal-600" />
                 {contact.address || contact.city}
               </div>
               {company && (
-                <div className="flex items-center gap-2 text-[#172B45]">
-                  <Building2 className="h-4 w-4 text-[#078C91]" />
+                <div className="flex items-center gap-2 text-ink">
+                  <Building2 className="h-4 w-4 text-teal-600" />
                   {company.name}
                 </div>
               )}
             </div>
             {contact.notes && (
-              <div className="rounded-lg bg-[#F5F7FA] p-3 text-xs text-[#172B45]">
+              <div className="rounded-lg bg-canvas p-3 text-xs text-ink">
                 {contact.notes}
               </div>
             )}
@@ -91,13 +89,13 @@ export default function ContactDetailPage() {
         </div>
 
         <div className="lg:col-span-8 space-y-5">
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5">
-            <h3 className="font-display text-sm font-semibold text-[#172B45]">
+          <div className="rounded-xl border border-edge bg-white p-5">
+            <h3 className="font-display text-sm font-semibold text-ink">
               Related Deals ({relatedDeals.length})
             </h3>
             <div className="mt-3 space-y-2.5">
               {relatedDeals.length === 0 ? (
-                <p className="text-xs text-[#758397]">No deals linked to this contact.</p>
+                <p className="text-xs text-muted">No deals linked to this contact.</p>
               ) : (
                 relatedDeals.map((d) => {
                   const prop = properties.find((p) => p.id === d.propertyId);
@@ -106,15 +104,15 @@ export default function ContactDetailPage() {
                       key={d.id}
                       type="button"
                       onClick={() => navigate(`/deals/${d.id}`)}
-                      className="flex w-full items-center justify-between rounded-lg border border-[#E7ECF2] p-3 text-left hover:bg-[#F5F7FA]"
+                      className="flex w-full items-center justify-between rounded-lg border border-edge p-3 text-left hover:bg-canvas"
                     >
                       <div>
-                        <div className="text-xs font-semibold text-[#172B45]">{d.title}</div>
-                        <div className="text-[11px] text-[#758397]">
+                        <div className="text-xs font-semibold text-ink">{d.title}</div>
+                        <div className="text-[11px] text-muted">
                           {prop?.title || 'Property'} · {d.stage}
                         </div>
                       </div>
-                      <span className="text-xs font-bold text-[#102B46]">
+                      <span className="text-xs font-bold text-navy-900">
                         {formatINRCompact(d.value)}
                       </span>
                     </button>
@@ -125,22 +123,22 @@ export default function ContactDetailPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#E7ECF2] bg-white p-5">
-              <h3 className="font-display text-sm font-semibold text-[#172B45]">
+            <div className="rounded-xl border border-edge bg-white p-5">
+              <h3 className="font-display text-sm font-semibold text-ink">
                 Bookings ({relatedBookings.length})
               </h3>
               <div className="mt-3 space-y-2">
                 {relatedBookings.length === 0 ? (
-                  <p className="text-xs text-[#758397]">No bookings recorded.</p>
+                  <p className="text-xs text-muted">No bookings recorded.</p>
                 ) : (
                   relatedBookings.map((b) => (
                     <div
                       key={b.id}
-                      className="flex items-center justify-between rounded-lg border border-[#E7ECF2] p-2.5"
+                      className="flex items-center justify-between rounded-lg border border-edge p-2.5"
                     >
                       <div>
-                        <div className="text-xs font-semibold text-[#172B45]">{b.code}</div>
-                        <div className="text-[11px] text-[#758397]">
+                        <div className="text-xs font-semibold text-ink">{b.code}</div>
+                        <div className="text-[11px] text-muted">
                           {formatINRCompact(b.agreedValue)}
                         </div>
                       </div>
@@ -151,22 +149,22 @@ export default function ContactDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E7ECF2] bg-white p-5">
-              <h3 className="font-display text-sm font-semibold text-[#172B45]">
+            <div className="rounded-xl border border-edge bg-white p-5">
+              <h3 className="font-display text-sm font-semibold text-ink">
                 Site Visits ({relatedVisits.length})
               </h3>
               <div className="mt-3 space-y-2">
                 {relatedVisits.length === 0 ? (
-                  <p className="text-xs text-[#758397]">No site visits recorded.</p>
+                  <p className="text-xs text-muted">No site visits recorded.</p>
                 ) : (
                   relatedVisits.map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between rounded-lg border border-[#E7ECF2] p-2.5"
+                      className="flex items-center justify-between rounded-lg border border-edge p-2.5"
                     >
                       <div>
-                        <div className="text-xs font-semibold text-[#172B45]">{v.title}</div>
-                        <div className="text-[11px] text-[#758397]">
+                        <div className="text-xs font-semibold text-ink">{v.title}</div>
+                        <div className="text-[11px] text-muted">
                           {formatDateTime(v.scheduledAt)}
                         </div>
                       </div>

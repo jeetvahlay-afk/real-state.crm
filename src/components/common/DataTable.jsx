@@ -9,7 +9,6 @@ export default function DataTable({
   pageSize = 8,
   onRowClick,
   emptyTitle,
-  emptyDescription,
   emptyAction,
 }) {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
@@ -50,23 +49,22 @@ export default function DataTable({
     return (
       <EmptyState
         title={emptyTitle}
-        description={emptyDescription}
         action={emptyAction}
       />
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E7ECF2] bg-white shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+    <div className="overflow-hidden rounded-xl border border-edge bg-white shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
-            <tr className="border-b border-[#E7ECF2] bg-[#F5F7FA]/80 text-[11px] font-semibold uppercase tracking-wider text-[#758397]">
+            <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase tracking-wider text-muted">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   className={`px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap ${col.align === 'right' ? 'text-right' : ''} ${
-                    col.sortable ? 'cursor-pointer select-none hover:text-[#172B45]' : ''
+                    col.sortable ? 'cursor-pointer select-none hover:text-ink' : ''
                   }`}
                   onClick={() => col.sortable && handleSort(col.key)}
                 >
@@ -77,12 +75,12 @@ export default function DataTable({
                   >
                     {col.label}
                     {col.sortable && (
-                      <span className="text-[#758397]/70">
+                      <span className="text-muted/70">
                         {sortConfig.key === col.key ? (
                           sortConfig.direction === 'asc' ? (
-                            <ArrowUp className="h-3 w-3 text-[#078C91]" />
+                            <ArrowUp className="h-3 w-3 text-teal-600" />
                           ) : (
-                            <ArrowDown className="h-3 w-3 text-[#078C91]" />
+                            <ArrowDown className="h-3 w-3 text-teal-600" />
                           )
                         ) : (
                           <ArrowUpDown className="h-3 w-3" />
@@ -94,19 +92,19 @@ export default function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E7ECF2]">
+          <tbody className="divide-y divide-edge">
             {pageRows.map((row) => (
               <tr
                 key={row[keyField]}
                 onClick={() => onRowClick?.(row)}
                 className={`transition-colors ${
-                  onRowClick ? 'cursor-pointer hover:bg-[#F5F7FA]/80' : 'hover:bg-[#F5F7FA]/40'
+                  onRowClick ? 'cursor-pointer hover:bg-canvas/80' : 'hover:bg-canvas/40'
                 }`}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap text-[#172B45] ${
+                    className={`px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap text-ink ${
                       col.align === 'right' ? 'text-right tabular-nums' : ''
                     } ${col.className || ''}`}
                   >
@@ -120,32 +118,32 @@ export default function DataTable({
       </div>
 
       {/* Pagination Bar */}
-      <div className="flex flex-col gap-2 border-t border-[#E7ECF2] bg-white px-4 py-3 text-xs text-[#758397] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-t border-edge bg-white px-3.5 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-4">
         <div>
-          Showing <span className="font-semibold text-[#172B45]">{startIdx + 1}</span>–
-          <span className="font-semibold text-[#172B45]">
+          Showing <span className="font-semibold text-ink">{startIdx + 1}</span>–
+          <span className="font-semibold text-ink">
             {Math.min(startIdx + pageSize, sortedData.length)}
           </span>{' '}
-          of <span className="font-semibold text-[#172B45]">{sortedData.length}</span> records
+          of <span className="font-semibold text-ink">{sortedData.length}</span> records
         </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E7ECF2] px-2.5 font-medium text-[#172B45] hover:bg-[#F5F7FA] disabled:opacity-40"
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-edge px-2.5 font-medium text-ink hover:bg-canvas disabled:opacity-40"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Prev
           </button>
-          <span className="px-2 font-medium text-[#172B45]">
+          <span className="px-2 font-medium text-ink">
             Page {safePage} of {totalPages}
           </span>
           <button
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E7ECF2] px-2.5 font-medium text-[#172B45] hover:bg-[#F5F7FA] disabled:opacity-40"
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-edge px-2.5 font-medium text-ink hover:bg-canvas disabled:opacity-40"
           >
             Next
             <ChevronRight className="h-3.5 w-3.5" />

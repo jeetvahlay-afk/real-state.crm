@@ -8,7 +8,7 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#F5F7FA] text-[#172B45]">
+    <div className="flex min-h-screen bg-canvas text-ink">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -17,7 +17,7 @@ export default function AppLayout() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-7">
+        <main className="flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-7">
           <div className="mx-auto max-w-[1440px]">
             <Outlet />
           </div>

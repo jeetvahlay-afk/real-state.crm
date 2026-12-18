@@ -54,14 +54,14 @@ export default function BrokersPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Brokers & Channel Partners"
-        breadcrumbs={[{ label: 'Business Network', to: '/dashboard' }, { label: 'Brokers & Partners' }]}
+        title="Brokers & Partners"
+        badge={`${filtered.length} of ${brokers.length}`}
         actions={
           can('network', 'assign') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               <Plus className="h-4 w-4" />
               Register Partner
@@ -70,15 +70,15 @@ export default function BrokersPage() {
         }
       />
 
-      <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
+      <div className="rounded-xl border border-edge bg-white p-4">
         <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search partner name, firm, or city..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -98,16 +98,16 @@ export default function BrokersPage() {
             <div
               key={broker.id}
               onClick={() => setSelectedBroker(broker)}
-              className="cursor-pointer rounded-xl border border-[#E7ECF2] bg-white p-5 hover:border-[#078C91]/40 hover:shadow-md transition-all space-y-4"
+              className="cursor-pointer rounded-xl border border-edge bg-white p-5 hover:border-teal-600/40 hover:shadow-md transition-all space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#102B46] text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-white">
                     <Network className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="font-display text-sm font-bold text-[#172B45]">{broker.name}</h3>
-                    <div className="flex items-center gap-1 text-xs text-[#758397]">
+                    <h3 className="font-display text-sm font-bold text-ink">{broker.name}</h3>
+                    <div className="flex items-center gap-1 text-xs text-muted">
                       <Building2 className="h-3.5 w-3.5" />
                       {broker.companyName}
                     </div>
@@ -116,43 +116,43 @@ export default function BrokersPage() {
                 <StatusBadge status={broker.status} size="xs" />
               </div>
 
-              <div className="space-y-1.5 text-xs text-[#758397]">
+              <div className="space-y-1.5 text-xs text-muted">
                 <div className="flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5 text-[#078C91]" />
+                  <Phone className="h-3.5 w-3.5 text-teal-600" />
                   <span>{broker.phone}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-3.5 w-3.5 text-[#078C91]" />
+                  <MapPin className="h-3.5 w-3.5 text-teal-600" />
                   <span>
                     {broker.city} ({broker.serviceAreas.join(', ')})
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#F5F7FA] p-3 text-center">
+              <div className="grid grid-cols-3 gap-2 rounded-lg bg-canvas p-3 text-center">
                 <div>
-                  <div className="text-[10px] text-[#758397]">Rate</div>
-                  <div className="font-display text-sm font-bold text-[#078C91]">
+                  <div className="text-[10px] text-muted">Rate</div>
+                  <div className="font-display text-sm font-bold text-teal-600">
                     {broker.commissionRate}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#758397]">Referred Leads</div>
-                  <div className="font-display text-sm font-bold text-[#172B45]">
+                  <div className="text-[10px] text-muted">Referred Leads</div>
+                  <div className="font-display text-sm font-bold text-ink">
                     {referredLeads.length}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#758397]">Closed Volume</div>
-                  <div className="font-display text-sm font-bold text-[#102B46] tabular-nums">
+                  <div className="text-[10px] text-muted">Closed Volume</div>
+                  <div className="font-display text-sm font-bold text-navy-900 tabular-nums">
                     {closedVal ? formatINRCompact(closedVal) : '₹0'}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E7ECF2] pt-3 text-[11px] text-[#758397]">
+              <div className="flex items-center justify-between border-t border-edge pt-3 text-[11px] text-muted">
                 <span>Valid till {formatDate(broker.agreementValidTill)}</span>
-                <span className="font-semibold text-[#172B45]">
+                <span className="font-semibold text-ink">
                   Commission: {formatINRCompact(brokerComm)}
                 </span>
               </div>
@@ -166,32 +166,31 @@ export default function BrokersPage() {
         open={!!selectedBroker}
         onClose={() => setSelectedBroker(null)}
         title={selectedBroker?.name || ''}
-        subtitle={selectedBroker?.companyName}
       >
         {selectedBroker && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#F5F7FA] p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-canvas p-3">
               <div>
-                <span className="text-[#758397]">Code:</span>{' '}
+                <span className="text-muted">Code:</span>{' '}
                 <strong>{selectedBroker.code}</strong>
               </div>
               <div>
-                <span className="text-[#758397]">Commission Rate:</span>{' '}
+                <span className="text-muted">Commission Rate:</span>{' '}
                 <strong>{selectedBroker.commissionRate}%</strong>
               </div>
               <div className="flex items-center gap-1">
-                <Mail className="h-3.5 w-3.5 text-[#078C91]" />
+                <Mail className="h-3.5 w-3.5 text-teal-600" />
                 {selectedBroker.email}
               </div>
               <div className="flex items-center gap-1">
-                <Phone className="h-3.5 w-3.5 text-[#078C91]" />
+                <Phone className="h-3.5 w-3.5 text-teal-600" />
                 {selectedBroker.phone}
               </div>
             </div>
             <div>
-              <h4 className="mb-2 font-semibold text-[#172B45]">Referred Leads</h4>
+              <h4 className="mb-2 font-semibold text-ink">Referred Leads</h4>
               {leads.filter((l) => l.brokerId === selectedBroker.id).length === 0 ? (
-                <p className="text-[#758397]">No referrals recorded yet.</p>
+                <p className="text-muted">No referrals recorded yet.</p>
               ) : (
                 <div className="space-y-2">
                   {leads
@@ -199,11 +198,11 @@ export default function BrokersPage() {
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="flex items-center justify-between rounded-lg border border-[#E7ECF2] p-2.5"
+                        className="flex items-center justify-between rounded-lg border border-edge p-2.5"
                       >
                         <div>
-                          <div className="font-semibold text-[#172B45]">{l.name}</div>
-                          <div className="text-[11px] text-[#758397]">
+                          <div className="font-semibold text-ink">{l.name}</div>
+                          <div className="text-[11px] text-muted">
                             {l.preferredLocations.join(', ')}
                           </div>
                         </div>
@@ -227,7 +226,7 @@ export default function BrokersPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -236,7 +235,7 @@ export default function BrokersPage() {
                 required
                 value={form.companyName}
                 onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -245,7 +244,7 @@ export default function BrokersPage() {
                 required
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -254,7 +253,7 @@ export default function BrokersPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -262,7 +261,7 @@ export default function BrokersPage() {
               <select
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -278,7 +277,7 @@ export default function BrokersPage() {
                 step="0.25"
                 value={form.commissionRate}
                 onChange={(e) => setForm({ ...form, commissionRate: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -286,13 +285,13 @@ export default function BrokersPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Save Partner
             </button>

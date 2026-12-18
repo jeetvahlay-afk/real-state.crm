@@ -343,7 +343,7 @@ export function CRMProvider({ children }) {
         createdDeal = {
           id: uid('deal'),
           code: `DEAL-2026-${String(Math.floor(100 + Math.random() * 899))}`,
-          title: `${linkedProp?.title || 'Property Deal'} — ${lead.name}`,
+          title: `${linkedProp?.title || 'Property Deal'} - ${lead.name}`,
           leadId: lead.id,
           contactId: contact.id,
           propertyId: linkedPropId,
@@ -953,7 +953,9 @@ export function CRMProvider({ children }) {
     const qualifiedLeads = state.leads.filter((l) =>
       ['Qualified', 'Site Visit Scheduled', 'Negotiation', 'Converted'].includes(l.status)
     ).length;
-    const activeDeals = state.deals.filter((d) => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost').length;
+    const activeDealsList = state.deals.filter((d) => d.stage !== 'Closed Won' && d.stage !== 'Closed Lost');
+    const activeDeals = activeDealsList.length;
+    const openPipelineValue = activeDealsList.reduce((acc, d) => acc + (Number(d.value) || 0), 0);
     const closedWonDeals = state.deals.filter((d) => d.stage === 'Closed Won');
     const closedWonValue = closedWonDeals.reduce((acc, d) => acc + (Number(d.value) || 0), 0);
     const totalCollected = state.payments
@@ -961,9 +963,12 @@ export function CRMProvider({ children }) {
       .reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
     const totalExpected = state.payments.reduce((acc, p) => acc + (Number(p.expectedAmount) || 0), 0);
     const totalOutstanding = Math.max(0, totalExpected - totalCollected);
+    const overduePaymentsCount = state.payments.filter((p) => p.status === 'Overdue').length;
     const upcomingVisits = state.siteVisits.filter(
       (v) => v.status === 'Scheduled' || v.status === 'Confirmed' || v.status === 'Rescheduled'
     ).length;
+    const confirmedVisits = state.siteVisits.filter((v) => v.status === 'Confirmed').length;
+    const pendingFollowUps = state.activities.filter((a) => !a.completed).length;
     const conversionRate = state.deals.length
       ? Math.round((closedWonDeals.length / state.deals.length) * 100)
       : 0;
@@ -986,15 +991,19 @@ export function CRMProvider({ children }) {
       activeLeads,
       qualifiedLeads,
       activeDeals,
+      openPipelineValue,
       closedWonCount: closedWonDeals.length,
       closedWonValue,
       totalCollected,
       totalOutstanding,
+      overduePaymentsCount,
       upcomingVisits,
+      confirmedVisits,
+      pendingFollowUps,
       conversionRate,
       pipelineStages,
     };
-  }, [state.properties, state.leads, state.deals, state.payments, state.siteVisits]);
+  }, [state.properties, state.leads, state.deals, state.payments, state.siteVisits, state.activities]);
 
   const value = useMemo(
     () => ({

@@ -154,7 +154,7 @@ export const SEED_USERS = [
     email: 'aarav.mehta@aureliacrm.in',
     phone: '+91 98251 33410',
     roleId: 'role-sales-manager',
-    title: 'VP Sales — Gujarat',
+    title: 'VP Sales - Gujarat',
     department: 'Sales',
     teamId: 'team-amd',
     status: 'Active',
@@ -431,8 +431,8 @@ export const SEED_PROJECTS = [
 ];
 
 export const SEED_BUILDINGS = [
-  { id: 'bld-1', projectId: 'proj-1', code: 'TWR-A', name: 'Tower A — Crest', totalFloors: 22, status: 'Under Construction' },
-  { id: 'bld-2', projectId: 'proj-1', code: 'TWR-B', name: 'Tower B — Horizon', totalFloors: 22, status: 'Under Construction' },
+  { id: 'bld-1', projectId: 'proj-1', code: 'TWR-A', name: 'Tower A - Crest', totalFloors: 22, status: 'Under Construction' },
+  { id: 'bld-2', projectId: 'proj-1', code: 'TWR-B', name: 'Tower B - Horizon', totalFloors: 22, status: 'Under Construction' },
   { id: 'bld-3', projectId: 'proj-2', code: 'BLK-E', name: 'East Villa Enclave', totalFloors: 3, status: 'Near Completion' },
   { id: 'bld-4', projectId: 'proj-3', code: 'CORP-1', name: 'Navratna Tower 1', totalFloors: 14, status: 'Completed' },
   { id: 'bld-5', projectId: 'proj-4', code: 'RH-A', name: 'Royal Wing A', totalFloors: 18, status: 'Under Construction' },
@@ -1376,7 +1376,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-1',
     code: 'DEAL-2026-0081',
-    title: 'Luxury Villa — Priya Patel',
+    title: 'Luxury Villa - Priya Patel',
     leadId: 'lead-1',
     contactId: 'cnt-1',
     propertyId: 'prop-1',
@@ -1394,7 +1394,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-2',
     code: 'DEAL-2026-0082',
-    title: 'Skyline Towers A-1001 — Rajeshwar Shah',
+    title: 'Skyline Towers A-1001 - Rajeshwar Shah',
     leadId: 'lead-9',
     contactId: 'cnt-2',
     propertyId: 'prop-2',
@@ -1412,7 +1412,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-3',
     code: 'DEAL-2026-0083',
-    title: 'Navratna Office Lease — FinBridge',
+    title: 'Navratna Office Lease - FinBridge',
     leadId: 'lead-3',
     contactId: 'cnt-3',
     propertyId: 'prop-3',
@@ -1430,7 +1430,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-4',
     code: 'DEAL-2026-0084',
-    title: 'Royal Heights RH-1401 — Amit Shah',
+    title: 'Royal Heights RH-1401 - Amit Shah',
     leadId: 'lead-4',
     contactId: 'cnt-5',
     propertyId: 'prop-5',
@@ -1448,7 +1448,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-5',
     code: 'DEAL-2026-0085',
-    title: 'Sindhu Bhavan Floorplate — Corporate Sale',
+    title: 'Sindhu Bhavan Floorplate - Corporate Sale',
     leadId: '',
     contactId: 'cnt-3',
     propertyId: 'prop-9',
@@ -1466,7 +1466,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-6',
     code: 'DEAL-2026-0086',
-    title: 'Indiranagar Villa — Devika Nair',
+    title: 'Indiranagar Villa - Devika Nair',
     leadId: 'lead-5',
     contactId: 'cnt-6',
     propertyId: 'prop-6',
@@ -1484,7 +1484,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-7',
     code: 'DEAL-2026-0087',
-    title: 'Pali Hill Penthouse — Siddharth Malhotra',
+    title: 'Pali Hill Penthouse - Siddharth Malhotra',
     leadId: 'lead-6',
     contactId: 'cnt-7',
     propertyId: 'prop-4',
@@ -1502,7 +1502,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-8',
     code: 'DEAL-2026-0088',
-    title: 'Prahlad Nagar 3 BHK — Gaurav Bhatia',
+    title: 'Prahlad Nagar 3 BHK - Gaurav Bhatia',
     leadId: 'lead-12',
     contactId: 'cnt-1',
     propertyId: 'prop-11',
@@ -1538,7 +1538,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-10',
     code: 'DEAL-2026-0090',
-    title: 'Baner Duplex — Pallavi Deshmukh',
+    title: 'Baner Duplex - Pallavi Deshmukh',
     leadId: 'lead-8',
     contactId: 'cnt-8',
     propertyId: 'prop-12',
@@ -1556,7 +1556,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-11',
     code: 'DEAL-2026-0091',
-    title: 'Skyline Tower A-1002 — Direct Sale',
+    title: 'Skyline Tower A-1002 - Direct Sale',
     leadId: '',
     contactId: 'cnt-4',
     propertyId: 'prop-2',
@@ -1574,7 +1574,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-12',
     code: 'DEAL-2026-0092',
-    title: 'Green Park Villa V05 — Corporate Buyer',
+    title: 'Green Park Villa V05 - Corporate Buyer',
     leadId: '',
     contactId: 'cnt-2',
     propertyId: 'prop-1',
@@ -1592,7 +1592,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-13',
     code: 'DEAL-2026-0093',
-    title: 'Alkapuri Plot — Pharma Group',
+    title: 'Alkapuri Plot - Pharma Group',
     leadId: 'lead-10',
     contactId: 'cnt-2',
     propertyId: 'prop-8',
@@ -1610,7 +1610,7 @@ export const SEED_DEALS = [
   {
     id: 'deal-14',
     code: 'DEAL-2026-0094',
-    title: 'Prahlad Nagar 3 BHK — Sneha Chawla',
+    title: 'Prahlad Nagar 3 BHK - Sneha Chawla',
     leadId: 'lead-11',
     contactId: 'cnt-1',
     propertyId: 'prop-11',
@@ -2026,7 +2026,7 @@ export const SEED_DOCUMENTS = [
     category: 'Booking Document',
     relatedType: 'Booking',
     relatedId: 'book-1',
-    relatedLabel: 'BOOK-2026-0031 — Amit Shah',
+    relatedLabel: 'BOOK-2026-0031 - Amit Shah',
     sizeLabel: '840 KB',
     uploadedBy: 'Karan Desai',
     uploadedAt: '2026-12-16',
@@ -2039,7 +2039,7 @@ export const SEED_DOCUMENTS = [
     category: 'Agreement',
     relatedType: 'Deal',
     relatedId: 'deal-3',
-    relatedLabel: 'Navratna Office Lease — FinBridge',
+    relatedLabel: 'Navratna Office Lease - FinBridge',
     sizeLabel: '1.2 MB',
     uploadedBy: 'Vikramaditya Rao',
     uploadedAt: '2026-12-15',
@@ -2065,7 +2065,7 @@ export const SEED_DOCUMENTS = [
     category: 'Payment Receipt',
     relatedType: 'Booking',
     relatedId: 'book-1',
-    relatedLabel: 'BOOK-2026-0031 — Amit Shah',
+    relatedLabel: 'BOOK-2026-0031 - Amit Shah',
     sizeLabel: '320 KB',
     uploadedBy: 'Meera Iyer',
     uploadedAt: '2026-12-18',
@@ -2173,7 +2173,7 @@ export const SEED_NOTIFICATIONS = [
   {
     id: 'notif-2',
     title: 'Site visit starting soon',
-    message: 'Today 10:30 AM — Neha Patel at Skyline Towers, Gandhinagar.',
+    message: 'Today 10:30 AM - Neha Patel at Skyline Towers, Gandhinagar.',
     timeLabel: '18 mins ago',
     route: '/site-visits',
     unread: true,
@@ -2202,7 +2202,7 @@ export const SEED_NOTIFICATIONS = [
 export const SEED_SETTINGS = {
   companyName: 'SkyVista Real Estate CRM',
   legalName: 'SkyVista Realty Advisory Pvt. Ltd.',
-  tagline: 'Manage · Grow · Close',
+  tagline: 'Workspace',
   email: 'operations@skyvistacrm.in',
   phone: '+91 79 4005 9200',
   website: 'https://skyvistacrm.in',

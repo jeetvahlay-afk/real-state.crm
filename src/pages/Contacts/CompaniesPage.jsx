@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Building2, Plus, Search, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -60,12 +61,12 @@ export default function CompaniesPage() {
       sortable: true,
       render: (row) => (
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#078C91]/10 text-[#078C91]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-600">
             <Building2 className="h-4 w-4" />
           </div>
           <div>
-            <div className="font-semibold text-[#172B45]">{row.name}</div>
-            <div className="text-[11px] text-[#758397]">{row.industry || row.type}</div>
+            <div className="font-semibold text-ink">{row.name}</div>
+            {row.industry && <div className="text-[11px] text-muted">{row.industry}</div>}
           </div>
         </div>
       ),
@@ -77,7 +78,7 @@ export default function CompaniesPage() {
       label: 'Primary Contact',
       render: (row) => {
         const contact = contacts.find((c) => c.id === row.primaryContactId);
-        return <span className="text-xs text-[#172B45]">{contact?.name || '—'}</span>;
+        return <span className="text-xs text-ink">{contact?.name || '-'}</span>;
       },
     },
     { key: 'phone', label: 'Phone' },
@@ -86,13 +87,16 @@ export default function CompaniesPage() {
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <button
-          type="button"
-          onClick={() => setDeleteTarget(row)}
-          className="rounded-md p-1.5 text-[#758397] hover:bg-[#E45B5B]/10 hover:text-[#E45B5B]"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+        <RowActionsMenu
+          actions={[
+            can('contacts', 'delete') && {
+              label: 'Delete company',
+              icon: Trash2,
+              variant: 'danger',
+              onClick: () => setDeleteTarget(row),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -100,13 +104,13 @@ export default function CompaniesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Companies & Corporate Accounts"
-        breadcrumbs={[{ label: 'Sales & Relationships', to: '/dashboard' }, { label: 'Companies' }]}
+        title="Companies"
+        badge={`${filtered.length} of ${companies.length}`}
         actions={
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
           >
             <Plus className="h-4 w-4" />
             Add Company
@@ -114,15 +118,15 @@ export default function CompaniesPage() {
         }
       />
 
-      <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
+      <div className="rounded-xl border border-edge bg-white p-4">
         <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search companies by name, industry, or city..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -138,7 +142,7 @@ export default function CompaniesPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -146,7 +150,7 @@ export default function CompaniesPage() {
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 <option value="Corporate Client">Corporate Client</option>
                 <option value="Corporate Tenant">Corporate Tenant</option>
@@ -159,7 +163,7 @@ export default function CompaniesPage() {
               <input
                 value={form.industry}
                 onChange={(e) => setForm({ ...form, industry: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -167,7 +171,7 @@ export default function CompaniesPage() {
               <select
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -181,7 +185,7 @@ export default function CompaniesPage() {
               <input
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -190,7 +194,7 @@ export default function CompaniesPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -198,13 +202,13 @@ export default function CompaniesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Save Company
             </button>

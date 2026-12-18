@@ -34,18 +34,19 @@ const ReportsPage = lazy(() => import('../pages/Reports/ReportsPage'));
 const UsersPage = lazy(() => import('../pages/Users/UsersPage'));
 const RolesPage = lazy(() => import('../pages/Users/RolesPage'));
 const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage'));
+const ThemePage = lazy(() => import('../pages/Settings/ThemePage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 function PageSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
-      <div className="h-8 w-56 rounded-lg bg-[#E7ECF2]" />
+      <div className="h-8 w-56 rounded-lg bg-edge" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-24 rounded-xl bg-white border border-[#E7ECF2]" />
+          <div key={i} className="h-24 rounded-xl bg-white border border-edge" />
         ))}
       </div>
-      <div className="h-72 rounded-xl bg-white border border-[#E7ECF2]" />
+      <div className="h-72 rounded-xl bg-white border border-edge" />
     </div>
   );
 }
@@ -63,7 +64,7 @@ function RouteGuard({ module, title, children }) {
   const { can } = useCRM();
 
   useEffect(() => {
-    document.title = title ? `${title} — Real Estate CRM` : 'Real Estate CRM';
+    document.title = title ? `${title} | SkyVista CRM` : 'SkyVista CRM';
   }, [title]);
 
   if (module && !can(module, 'view')) {
@@ -327,6 +328,14 @@ export default function AppRouter() {
               element={
                 <RouteGuard module="admin" title="Roles & Route Management">
                   <RolesPage />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/theme"
+              element={
+                <RouteGuard module="dashboard" title="Theme & Style">
+                  <ThemePage />
                 </RouteGuard>
               }
             />

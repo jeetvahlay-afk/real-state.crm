@@ -23,6 +23,7 @@ import {
   BarChart3,
   UserCog,
   ShieldCheck,
+  Palette,
   Settings,
 } from 'lucide-react';
 
@@ -85,6 +86,7 @@ export const NAV_GROUPS = [
       { label: 'Reports & Analytics', to: '/reports', icon: BarChart3, module: 'reports' },
       { label: 'User Management', to: '/users', icon: UserCog, module: 'admin' },
       { label: 'Roles & Permissions', to: '/roles', icon: ShieldCheck, module: 'admin' },
+      { label: 'Theme & Style', to: '/theme', icon: Palette, module: 'dashboard' },
       { label: 'Settings', to: '/settings', icon: Settings, module: 'admin' },
     ],
   },

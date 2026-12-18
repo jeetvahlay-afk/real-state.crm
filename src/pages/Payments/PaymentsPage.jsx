@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CheckCircle2, CreditCard, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -78,8 +79,8 @@ export default function PaymentsPage() {
         const bk = bookings.find((b) => b.id === row.bookingId);
         return (
           <div>
-            <div className="font-semibold text-[#172B45]">{row.invoiceNumber}</div>
-            <div className="text-[11px] text-[#758397]">
+            <div className="font-semibold text-ink">{row.invoiceNumber}</div>
+            <div className="text-[11px] text-muted">
               {bk?.code || 'Booking'} · {row.reference}
             </div>
           </div>
@@ -91,11 +92,10 @@ export default function PaymentsPage() {
       label: 'Customer',
       render: (row) => {
         const c = contacts.find((x) => x.id === row.contactId);
-        return <span className="font-medium text-[#172B45]">{c?.name || '—'}</span>;
+        return <span className="font-medium text-ink">{c?.name || '-'}</span>;
       },
     },
     { key: 'type', label: 'Installment / Type', sortable: true },
-    { key: 'method', label: 'Method' },
     {
       key: 'expectedAmount',
       label: 'Expected',
@@ -109,14 +109,14 @@ export default function PaymentsPage() {
       align: 'right',
       sortable: true,
       render: (row) => (
-        <span className="font-semibold text-[#27A66A]">{formatINR(row.amount)}</span>
+        <span className="font-semibold text-success">{formatINR(row.amount)}</span>
       ),
     },
     {
       key: 'dueDate',
       label: 'Due Date',
       sortable: true,
-      render: (row) => <span className="text-xs text-[#758397]">{formatDate(row.dueDate)}</span>,
+      render: (row) => <span className="text-xs text-muted">{formatDate(row.dueDate)}</span>,
     },
     {
       key: 'status',
@@ -128,77 +128,74 @@ export default function PaymentsPage() {
       key: 'actions',
       label: 'Actions',
       align: 'right',
-      render: (row) =>
-        row.status !== 'Paid' && can('finance', 'edit') ? (
-          <button
-            type="button"
-            onClick={() => openReceiveModal(row)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#078C91]/30 bg-[#078C91]/10 px-2.5 py-1 text-[11px] font-semibold text-[#078C91] hover:bg-[#078C91] hover:text-white transition-colors"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Record Payment
-          </button>
-        ) : (
-          <span className="text-[11px] text-[#758397]">Cleared</span>
-        ),
+      render: (row) => (
+        <RowActionsMenu
+          actions={[
+            row.status !== 'Paid' &&
+              can('finance', 'edit') && {
+                label: 'Record Payment',
+                icon: CheckCircle2,
+                variant: 'teal',
+                onClick: () => openReceiveModal(row),
+              },
+          ]}
+          fallback={<span className="text-[11px] text-muted">Cleared</span>}
+        />
+      ),
     },
   ];
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Payments & Collections"
-        breadcrumbs={[{ label: 'Financial Management', to: '/dashboard' }, { label: 'Payments' }]}
+        title="Payments"
+        badge={`${filtered.length} of ${payments.length}`}
       />
 
       {/* Financial Totals */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs font-medium text-[#758397]">Total Scheduled</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#102B46] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs font-medium text-muted">Total Scheduled</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-navy-900 tabular-nums">
             {formatINRCompact(totals.expected)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#758397]">{formatINR(totals.expected)}</div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs font-medium text-[#758397]">Collected</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#27A66A] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs font-medium text-muted">Collected</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-success tabular-nums">
             {formatINRCompact(totals.collected)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#758397]">{formatINR(totals.collected)}</div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs font-medium text-[#758397]">Outstanding Balance</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#F2A23A] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs font-medium text-muted">Outstanding Balance</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-warning tabular-nums">
             {formatINRCompact(totals.outstanding)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#758397]">{formatINR(totals.outstanding)}</div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs font-medium text-[#758397]">Overdue Tranches</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#E45B5B] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs font-medium text-muted">Overdue Tranches</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-danger tabular-nums">
             {formatINRCompact(totals.overdue)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#758397]">Requires customer follow-up</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-white p-4 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search invoice, customer, or UTR reference..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs"
+          className="h-9 rounded-lg border border-edge px-3 text-xs"
         >
           <option value="All">All Statuses</option>
           {PAYMENT_STATUSES.map((s) => (
@@ -215,12 +212,11 @@ export default function PaymentsPage() {
         open={!!activePay}
         onClose={() => setActivePay(null)}
         title="Record Payment"
-        subtitle={activePay?.invoiceNumber}
         size="sm"
       >
         <form onSubmit={handleRecord} className="space-y-4">
-          <div className="flex items-center gap-2 rounded-lg bg-[#F5F7FA] p-3 text-xs text-[#172B45]">
-            <CreditCard className="h-4 w-4 text-[#078C91]" />
+          <div className="flex items-center gap-2 rounded-lg bg-canvas p-3 text-xs text-ink">
+            <CreditCard className="h-4 w-4 text-teal-600" />
             <span>
               Expected amount: <strong>{formatINR(activePay?.expectedAmount)}</strong>
             </span>
@@ -232,7 +228,7 @@ export default function PaymentsPage() {
               required
               value={amountPaid}
               onChange={(e) => setAmountPaid(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+              className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
             />
           </div>
           <div>
@@ -240,7 +236,7 @@ export default function PaymentsPage() {
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+              className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
@@ -255,20 +251,20 @@ export default function PaymentsPage() {
               required
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+              className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setActivePay(null)}
-              className="rounded-lg border border-[#E7ECF2] px-3.5 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-3.5 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Mark Received
             </button>

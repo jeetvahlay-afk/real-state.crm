@@ -14,6 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
@@ -191,10 +192,8 @@ export default function LeadsPage() {
       sortable: true,
       render: (row) => (
         <div>
-          <div className="font-semibold text-[#172B45]">{row.name}</div>
-          <div className="text-[11px] text-[#758397]">
-            {row.code} · {row.phone}
-          </div>
+          <div className="font-semibold text-ink">{row.name}</div>
+          <div className="text-[11px] text-muted">{row.phone}</div>
         </div>
       ),
     },
@@ -203,10 +202,10 @@ export default function LeadsPage() {
       label: 'Requirement',
       render: (row) => (
         <div>
-          <div className="text-xs font-medium text-[#172B45]">
+          <div className="text-xs font-medium text-ink">
             {row.requirement} · {row.propertyTypes.join(', ') || 'Property'}
           </div>
-          <div className="text-[11px] text-[#758397]">{row.preferredLocations.join(', ')}</div>
+          <div className="text-[11px] text-muted">{row.preferredLocations.join(', ')}</div>
         </div>
       ),
     },
@@ -216,40 +215,10 @@ export default function LeadsPage() {
       sortable: true,
       align: 'right',
       render: (row) => (
-        <span className="font-semibold text-[#102B46]">
-          {row.budgetMax ? formatINRCompact(row.budgetMax) : '—'}
+        <span className="font-semibold text-navy-900">
+          {row.budgetMax ? formatINRCompact(row.budgetMax) : '-'}
         </span>
       ),
-    },
-    {
-      key: 'sourceId',
-      label: 'Source',
-      render: (row) => {
-        const src = LEAD_SOURCES.find((s) => s.id === row.sourceId);
-        return <span className="text-xs text-[#758397]">{src?.name || 'Direct'}</span>;
-      },
-    },
-    {
-      key: 'score',
-      label: 'Score',
-      sortable: true,
-      render: (row) => (
-        <div className="flex items-center gap-2">
-          <div className="h-1.5 w-12 overflow-hidden rounded-full bg-[#E7ECF2]">
-            <div
-              className="h-full rounded-full bg-[#078C91]"
-              style={{ width: `${Math.min(100, row.score || 0)}%` }}
-            />
-          </div>
-          <span className="text-xs font-semibold tabular-nums text-[#172B45]">{row.score || 0}</span>
-        </div>
-      ),
-    },
-    {
-      key: 'priority',
-      label: 'Priority',
-      sortable: true,
-      render: (row) => <StatusBadge status={row.priority} size="xs" />,
     },
     {
       key: 'status',
@@ -262,7 +231,7 @@ export default function LeadsPage() {
       label: 'Assigned Agent',
       render: (row) => {
         const agent = users.find((u) => u.id === row.assignedAgentId);
-        return <span className="text-xs text-[#172B45]">{agent?.name || 'Unassigned'}</span>;
+        return <span className="text-xs text-ink">{agent?.name || 'Unassigned'}</span>;
       },
     },
     {
@@ -270,7 +239,7 @@ export default function LeadsPage() {
       label: 'Next Follow-up',
       sortable: true,
       render: (row) => (
-        <span className="text-xs text-[#758397]">{formatDate(row.nextFollowUpAt)}</span>
+        <span className="text-xs text-muted">{formatDate(row.nextFollowUpAt)}</span>
       ),
     },
     {
@@ -278,46 +247,34 @@ export default function LeadsPage() {
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            title="View lead details"
-            onClick={() => navigate(`/leads/${row.id}`)}
-            className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#078C91]"
-          >
-            <Eye className="h-4 w-4" />
-          </button>
-          {can('leads', 'edit') && (
-            <button
-              type="button"
-              title="Edit lead"
-              onClick={() => openEditModal(row)}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#172B45]"
-            >
-              <Edit2 className="h-4 w-4" />
-            </button>
-          )}
-          {row.status !== 'Converted' && can('leads', 'edit') && (
-            <button
-              type="button"
-              title="Convert to Contact & Deal"
-              onClick={() => convertLead(row.id, { createDeal: true })}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#27A66A]/10 hover:text-[#27A66A]"
-            >
-              <ArrowRightLeft className="h-4 w-4" />
-            </button>
-          )}
-          {can('leads', 'delete') && (
-            <button
-              type="button"
-              title="Delete lead"
-              onClick={() => setDeleteTarget(row)}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#E45B5B]/10 hover:text-[#E45B5B]"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        <RowActionsMenu
+          actions={[
+            {
+              label: 'View details',
+              icon: Eye,
+              variant: 'teal',
+              onClick: () => navigate(`/leads/${row.id}`),
+            },
+            can('leads', 'edit') && {
+              label: 'Edit lead',
+              icon: Edit2,
+              onClick: () => openEditModal(row),
+            },
+            row.status !== 'Converted' &&
+              can('leads', 'edit') && {
+                label: 'Convert to Deal',
+                icon: ArrowRightLeft,
+                variant: 'success',
+                onClick: () => convertLead(row.id, { createDeal: true }),
+              },
+            can('leads', 'delete') && {
+              label: 'Delete lead',
+              icon: Trash2,
+              variant: 'danger',
+              onClick: () => setDeleteTarget(row),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -325,14 +282,14 @@ export default function LeadsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Lead Management"
-        breadcrumbs={[{ label: 'Sales & Relationships', to: '/dashboard' }, { label: 'Leads' }]}
+        title="Leads"
+        badge={`${filteredLeads.length} of ${leads.length}`}
         actions={
           <>
             <button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7ECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FA]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
             >
               <Upload className="h-3.5 w-3.5" />
               Import
@@ -340,7 +297,7 @@ export default function LeadsPage() {
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7ECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FA]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -349,7 +306,7 @@ export default function LeadsPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
               >
                 <Plus className="h-4 w-4" />
                 Add Lead
@@ -360,22 +317,22 @@ export default function LeadsPage() {
       />
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, phone, code, or location..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs text-[#172B45] focus:border-[#078C91] focus:bg-white focus:outline-none"
+            placeholder="Search by name, phone, email, lead code, or location..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs text-ink focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] bg-white px-3 text-xs text-[#172B45] focus:border-[#078C91] focus:outline-none"
+          className="h-9 rounded-lg border border-edge bg-white px-3 text-xs text-ink focus:border-teal-600 focus:outline-none"
         >
           <option value="All">All Statuses</option>
           {LEAD_STATUSES.map((s) => (
@@ -388,7 +345,7 @@ export default function LeadsPage() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] bg-white px-3 text-xs text-[#172B45] focus:border-[#078C91] focus:outline-none"
+          className="h-9 rounded-lg border border-edge bg-white px-3 text-xs text-ink focus:border-teal-600 focus:outline-none"
         >
           <option value="All">All Priorities</option>
           {LEAD_PRIORITIES.map((p) => (
@@ -401,7 +358,7 @@ export default function LeadsPage() {
         <select
           value={sourceFilter}
           onChange={(e) => setSourceFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] bg-white px-3 text-xs text-[#172B45] focus:border-[#078C91] focus:outline-none"
+          className="h-9 rounded-lg border border-edge bg-white px-3 text-xs text-ink focus:border-teal-600 focus:outline-none"
         >
           <option value="All">All Sources</option>
           {LEAD_SOURCES.map((s) => (
@@ -418,7 +375,6 @@ export default function LeadsPage() {
         columns={columns}
         onRowClick={(row) => navigate(`/leads/${row.id}`)}
         emptyTitle="No leads match your filters"
-        emptyDescription="Clear active filters or add a new enquiry to start tracking."
         emptyAction={
           <button
             type="button"
@@ -428,7 +384,7 @@ export default function LeadsPage() {
               setPriorityFilter('All');
               setSourceFilter('All');
             }}
-            className="rounded-lg border border-[#E7ECF2] px-3.5 py-2 text-xs font-semibold text-[#172B45]"
+            className="rounded-lg border border-edge px-3.5 py-2 text-xs font-semibold text-ink"
           >
             Clear Filters
           </button>
@@ -439,52 +395,49 @@ export default function LeadsPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingLead ? `Edit Lead — ${editingLead.name}` : 'Create New Lead'}
+        title={editingLead ? `Edit Lead: ${editingLead.name}` : 'Create Lead'}
         size="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Customer Name *
               </label>
               <input
                 {...register('name', { required: 'Name is required' })}
-                placeholder="e.g., Aarav Mehta"
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
-              {errors.name && <p className="mt-1 text-[11px] text-[#E45B5B]">{errors.name.message}</p>}
+              {errors.name && <p className="mt-1 text-[11px] text-danger">{errors.name.message}</p>}
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Phone Number *
               </label>
               <input
                 {...register('phone', { required: 'Phone is required' })}
-                placeholder="+91 98250 12345"
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
               {errors.phone && (
-                <p className="mt-1 text-[11px] text-[#E45B5B]">{errors.phone.message}</p>
+                <p className="mt-1 text-[11px] text-danger">{errors.phone.message}</p>
               )}
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Email</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Email</label>
               <input
                 type="email"
                 {...register('email')}
-                placeholder="customer@example.in"
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Lead Source</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Lead Source</label>
               <select
                 {...register('sourceId')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {LEAD_SOURCES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -495,10 +448,10 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Lead Type</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Lead Type</label>
               <select
                 {...register('leadType')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {LEAD_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -509,10 +462,10 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Requirement</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Requirement</label>
               <select
                 {...register('requirement')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 <option value="Buy">Buy</option>
                 <option value="Rent">Rent</option>
@@ -522,10 +475,10 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Status</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Status</label>
               <select
                 {...register('status')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {LEAD_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -536,10 +489,10 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Priority</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Priority</label>
               <select
                 {...register('priority')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {LEAD_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -550,12 +503,12 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Preferred City
               </label>
               <select
                 {...register('city')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -566,12 +519,12 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Property Type
               </label>
               <select
                 {...register('propertyType')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {PROPERTY_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -582,18 +535,18 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Max Budget (INR)
               </label>
               <input
                 type="number"
                 {...register('budgetMax')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Lead Score (0–100)
               </label>
               <input
@@ -601,17 +554,17 @@ export default function LeadsPage() {
                 min="0"
                 max="100"
                 {...register('score')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Interested Property
               </label>
               <select
                 {...register('interestedPropertyId')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 <option value="">None selected</option>
                 {properties.map((p) => (
@@ -623,12 +576,12 @@ export default function LeadsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Assigned Agent
               </label>
               <select
                 {...register('assignedAgentId')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -639,38 +592,37 @@ export default function LeadsPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Next Follow-up Schedule
               </label>
               <input
                 type="datetime-local"
                 {...register('nextFollowUpAt')}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Notes</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Notes</label>
               <textarea
                 rows={3}
                 {...register('notes')}
-                placeholder="Customer requirements, loan pre-approval status, preferred visit window..."
-                className="w-full rounded-lg border border-[#E7ECF2] p-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="w-full rounded-lg border border-edge p-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 border-t border-[#E7ECF2] pt-3">
+          <div className="flex justify-end gap-2.5 border-t border-edge pt-3">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold text-[#172B45]"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               {editingLead ? 'Save Changes' : 'Create Lead'}
             </button>
@@ -690,7 +642,7 @@ export default function LeadsPage() {
         size="sm"
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-dashed border-[#E7ECF2] bg-[#F5F7FA] p-5 text-center">
+          <div className="rounded-xl border border-dashed border-edge bg-canvas p-5 text-center">
             <input
               type="file"
               accept=".csv,text/csv"
@@ -713,7 +665,7 @@ export default function LeadsPage() {
               className="text-xs"
             />
             {csvCount > 0 && (
-              <div className="mt-2 text-xs font-semibold text-[#078C91]">
+              <div className="mt-2 text-xs font-semibold text-teal-600">
                 {csvCount} valid lead rows ready
               </div>
             )}
@@ -722,7 +674,7 @@ export default function LeadsPage() {
             <button
               type="button"
               onClick={() => setImportOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-3.5 py-2 text-xs font-semibold text-[#172B45]"
+              className="rounded-lg border border-edge px-3.5 py-2 text-xs font-semibold text-ink"
             >
               Cancel
             </button>
@@ -753,7 +705,7 @@ export default function LeadsPage() {
                 setCsvCount(0);
                 setImportOpen(false);
               }}
-              className="rounded-lg bg-[#078C91] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
             >
               Import {csvCount > 0 ? `${csvCount} Leads` : 'CSV'}
             </button>

@@ -1,25 +1,40 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Plus, User } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Eye, Plus, XCircle } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import Modal from '../../components/common/Modal';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import AccessRestricted from '../../components/common/AccessRestricted';
 import { useCRM } from '../../context/CRMContext';
 import { DEAL_STAGES } from '../../constants/crmConfig';
-import { formatDate, formatINRCompact } from '../../utils/formatters';
+import { formatDate, formatINRCompact, getInitials } from '../../utils/formatters';
+
+const OPEN_STAGE_IDS = ['New Leads', 'Contacted', 'Qualified', 'Site Visit', 'Negotiation'];
+const CLOSED_STAGE_IDS = ['Closed Won', 'Closed Lost'];
 
 export default function PipelinePage() {
   const navigate = useNavigate();
   const { deals, contacts, properties, users, can, updateDeal, createBooking } = useCRM();
 
+  const [viewMode, setViewMode] = useState('active');
   const [draggedDealId, setDraggedDealId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
   const [lostModalDeal, setLostModalDeal] = useState(null);
   const [lostReason, setLostReason] = useState('');
   const [wonPromptDeal, setWonPromptDeal] = useState(null);
 
+  const visibleStages = useMemo(() => {
+    if (viewMode === 'closed') {
+      return DEAL_STAGES.filter((s) => CLOSED_STAGE_IDS.includes(s.id));
+    }
+    if (viewMode === 'all') {
+      return DEAL_STAGES;
+    }
+    return DEAL_STAGES.filter((s) => OPEN_STAGE_IDS.includes(s.id));
+  }, [viewMode]);
+
   if (!can('deals', 'view')) {
-    return <AccessRestricted moduleName="Sales Pipeline" />;
+    return <AccessRestricted />;
   }
 
   const moveDealToStage = (deal, targetStage) => {
@@ -44,28 +59,63 @@ export default function PipelinePage() {
     if (deal) moveDealToStage(deal, stageId);
   };
 
+  const getNextStage = (stageId) => {
+    const idx = OPEN_STAGE_IDS.indexOf(stageId);
+    if (idx === -1) return null;
+    if (idx < OPEN_STAGE_IDS.length - 1) return OPEN_STAGE_IDS[idx + 1];
+    return 'Closed Won';
+  };
+
+  const gridClass =
+    viewMode === 'closed'
+      ? 'grid grid-cols-1 gap-4 sm:grid-cols-2'
+      : viewMode === 'all'
+      ? 'flex gap-3.5 overflow-x-auto pb-4'
+      : 'grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5';
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Sales Pipeline"
-        breadcrumbs={[{ label: 'Sales & Relationships', to: '/dashboard' }, { label: 'Sales Pipeline' }]}
         actions={
-          can('deals', 'create') && (
-            <button
-              type="button"
-              onClick={() => navigate('/deals?create=1')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
-            >
-              <Plus className="h-4 w-4" />
-              Add Deal
-            </button>
-          )
+          <>
+            <div className="inline-flex rounded-lg border border-edge bg-canvas p-0.5">
+              {[
+                { id: 'active', label: 'Active' },
+                { id: 'closed', label: 'Closed' },
+                { id: 'all', label: 'All' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setViewMode(tab.id)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
+                    viewMode === tab.id
+                      ? 'bg-surface text-teal-600 shadow-2xs'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {can('deals', 'create') && (
+              <button
+                type="button"
+                onClick={() => navigate('/deals?create=1')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700 transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                Add Deal
+              </button>
+            )}
+          </>
         }
       />
 
-      {/* Horizontal Kanban Board */}
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:snap-none">
-        {DEAL_STAGES.map((stage) => {
+      {/* Responsive Kanban Board */}
+      <div className={gridClass}>
+        {visibleStages.map((stage) => {
           const stageDeals = deals.filter((d) => d.stage === stage.id);
           const stageValue = stageDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
           const isDropActive = dragOverStage === stage.id;
@@ -79,35 +129,39 @@ export default function PipelinePage() {
               }}
               onDragLeave={() => setDragOverStage(null)}
               onDrop={(e) => handleDrop(e, stage.id)}
-              className={`flex w-[84vw] max-w-[300px] sm:w-[290px] shrink-0 snap-start flex-col rounded-xl border bg-[#F0F3F7]/70 transition-colors ${
-                isDropActive ? 'border-[#078C91] bg-[#078C91]/[0.06]' : 'border-[#E7ECF2]'
+              className={`flex min-w-0 flex-col rounded-xl border bg-canvas-alt/60 transition-all ${
+                viewMode === 'all' ? 'w-[250px] shrink-0' : ''
+              } ${
+                isDropActive
+                  ? 'border-teal-600 bg-teal-600/[0.06] ring-2 ring-teal-600/20'
+                  : 'border-edge'
               }`}
             >
+              {/* Column Top Accent Bar */}
+              <div
+                className="h-1 w-full rounded-t-xl"
+                style={{ backgroundColor: stage.color }}
+              />
+
               {/* Column Header */}
-              <div className="border-b border-[#E7ECF2] bg-white rounded-t-xl p-3.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: stage.color }}
-                    />
-                    <span className="font-display text-xs font-bold text-[#172B45]">
-                      {stage.label}
-                    </span>
-                  </div>
-                  <span className="rounded-full bg-[#F5F7FA] px-2 py-0.5 text-[11px] font-semibold text-[#102B46]">
+              <div className="flex items-center justify-between border-b border-edge bg-surface px-3.5 py-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-display text-xs font-bold text-ink">
+                    {stage.label}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-canvas px-1.5 py-0.5 text-[10px] font-semibold text-navy-900 tabular-nums">
                     {stageDeals.length}
                   </span>
                 </div>
-                <div className="mt-1.5 text-xs font-semibold text-[#758397] tabular-nums">
+                <span className="ml-2 shrink-0 text-[11px] font-semibold text-muted tabular-nums">
                   {formatINRCompact(stageValue)}
-                </div>
+                </span>
               </div>
 
               {/* Cards */}
-              <div className="flex-1 space-y-2.5 p-2.5 min-h-[380px]">
+              <div className="flex-1 space-y-2.5 p-2.5 min-h-[260px]">
                 {stageDeals.length === 0 ? (
-                  <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-[#E7ECF2] text-[11px] text-[#758397]">
+                  <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-edge text-[11px] text-muted">
                     Drop deal here
                   </div>
                 ) : (
@@ -115,6 +169,8 @@ export default function PipelinePage() {
                     const contact = contacts.find((c) => c.id === deal.contactId);
                     const property = properties.find((p) => p.id === deal.propertyId);
                     const agent = users.find((u) => u.id === deal.assignedAgentId);
+                    const nextStage = getNextStage(deal.stage);
+                    const isDragging = draggedDealId === deal.id;
 
                     return (
                       <div
@@ -124,54 +180,77 @@ export default function PipelinePage() {
                           setDraggedDealId(deal.id);
                           e.dataTransfer.setData('text/plain', deal.id);
                         }}
-                        className="cursor-grab rounded-xl border border-[#E7ECF2] bg-white p-3.5 shadow-[0_1px_2px_rgba(16,43,70,0.03)] hover:border-[#078C91]/40 hover:shadow-md transition-all active:cursor-grabbing"
+                        onDragEnd={() => {
+                          setDraggedDealId(null);
+                          setDragOverStage(null);
+                        }}
+                        onClick={() => navigate(`/deals/${deal.id}`)}
+                        className={`group cursor-pointer rounded-xl border border-edge bg-surface p-3 shadow-[0_1px_2px_rgba(16,43,70,0.03)] transition-all hover:border-teal-600/40 hover:shadow-md ${
+                          isDragging ? 'opacity-50 scale-[0.98]' : ''
+                        }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/deals/${deal.id}`)}
-                            className="text-left text-xs font-semibold text-[#172B45] hover:text-[#078C91] line-clamp-2"
-                          >
-                            {deal.title}
-                          </button>
-                        </div>
-
-                        <div className="mt-2 font-display text-sm font-bold text-[#102B46] tabular-nums">
-                          {formatINRCompact(deal.value)}
-                        </div>
-
-                        <div className="mt-2 space-y-1 text-[11px] text-[#758397]">
-                          <div className="truncate font-medium text-[#172B45]">
-                            {contact?.name || 'Customer'} · {property?.title || 'Property'}
-                          </div>
-                          <div className="flex items-center justify-between pt-1">
-                            <span className="inline-flex items-center gap-1 truncate">
-                              <User className="h-3 w-3 text-[#078C91]" />
-                              {agent?.name?.split(' ')[0] || 'Agent'}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              {formatDate(deal.expectedCloseDate, { month: 'short', day: '2-digit' })}
-                            </span>
-                          </div>
-                        </div>
-
-                        {can('deals', 'edit') && (
-                          <div className="mt-2.5 border-t border-[#E7ECF2] pt-2">
-                            <select
-                              aria-label={`Move ${deal.title} stage`}
-                              value={deal.stage}
-                              onChange={(e) => moveDealToStage(deal, e.target.value)}
-                              className="h-7 w-full rounded-md border border-[#E7ECF2] bg-[#F5F7FA] px-2 text-[11px] font-medium text-[#172B45] focus:border-[#078C91] focus:outline-none"
+                        <div className="flex items-start justify-between gap-1.5">
+                          <div className="min-w-0 flex-1">
+                            <div
+                              className="truncate text-xs font-semibold text-ink group-hover:text-teal-600 transition-colors"
+                              title={deal.title}
                             >
-                              {DEAL_STAGES.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                  Move: {s.label}
-                                </option>
-                              ))}
-                            </select>
+                              {deal.title}
+                            </div>
+                            <div className="mt-1 font-display text-base font-bold text-navy-900 tabular-nums">
+                              {formatINRCompact(deal.value)}
+                            </div>
                           </div>
-                        )}
+
+                          <RowActionsMenu
+                            actions={[
+                              {
+                                label: 'View deal',
+                                icon: Eye,
+                                variant: 'teal',
+                                onClick: () => navigate(`/deals/${deal.id}`),
+                              },
+                              can('deals', 'edit') &&
+                                nextStage && {
+                                  label: `Move to ${nextStage}`,
+                                  icon: ArrowRight,
+                                  onClick: () => moveDealToStage(deal, nextStage),
+                                },
+                              can('deals', 'edit') &&
+                                deal.stage !== 'Closed Won' && {
+                                  label: 'Mark Won',
+                                  icon: CheckCircle2,
+                                  variant: 'success',
+                                  onClick: () => moveDealToStage(deal, 'Closed Won'),
+                                },
+                              can('deals', 'edit') &&
+                                deal.stage !== 'Closed Lost' && {
+                                  label: 'Mark Lost',
+                                  icon: XCircle,
+                                  variant: 'danger',
+                                  onClick: () => moveDealToStage(deal, 'Closed Lost'),
+                                },
+                            ]}
+                          />
+                        </div>
+
+                        <div className="mt-2 truncate text-[11px] font-medium text-muted">
+                          {contact?.name || 'Customer'}
+                          {property?.title ? ` · ${property.title}` : ''}
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between border-t border-edge pt-2.5 text-[11px] text-muted">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900/10 text-[9px] font-bold text-navy-900">
+                              {getInitials(agent?.name || 'A')}
+                            </span>
+                            <span className="truncate">{agent?.name?.split(' ')[0] || 'Agent'}</span>
+                          </div>
+                          <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
+                            <Calendar className="h-3 w-3" />
+                            {formatDate(deal.expectedCloseDate, { month: 'short', day: '2-digit' })}
+                          </span>
+                        </div>
                       </div>
                     );
                   })
@@ -187,7 +266,6 @@ export default function PipelinePage() {
         open={!!lostModalDeal}
         onClose={() => setLostModalDeal(null)}
         title="Mark Deal Closed Lost"
-        subtitle={lostModalDeal?.title}
         size="sm"
       >
         <form
@@ -203,7 +281,7 @@ export default function PipelinePage() {
           className="space-y-4"
         >
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+            <label className="mb-1 block text-xs font-semibold text-ink">
               Loss Reason *
             </label>
             <textarea
@@ -211,21 +289,20 @@ export default function PipelinePage() {
               rows={3}
               value={lostReason}
               onChange={(e) => setLostReason(e.target.value)}
-              placeholder="e.g., Price mismatch, opted for competing project, financing delayed..."
-              className="w-full rounded-lg border border-[#E7ECF2] p-3 text-sm"
+              className="w-full rounded-lg border border-edge p-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setLostModalDeal(null)}
-              className="rounded-lg border border-[#E7ECF2] px-3.5 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-3.5 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#E45B5B] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-white"
             >
               Confirm Closed Lost
             </button>
@@ -238,19 +315,17 @@ export default function PipelinePage() {
         open={!!wonPromptDeal}
         onClose={() => setWonPromptDeal(null)}
         title="Deal Marked Closed Won"
-        subtitle={wonPromptDeal?.title}
         size="sm"
       >
         <div className="space-y-4">
-          <p className="text-xs leading-relaxed text-[#758397]">
-            Would you like to convert this Closed Won deal into a confirmed property booking and
-            generate its payment schedule now?
+          <p className="text-xs leading-relaxed text-muted">
+            Convert this deal into a confirmed booking now?
           </p>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setWonPromptDeal(null)}
-              className="rounded-lg border border-[#E7ECF2] px-3.5 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-3.5 py-2 text-xs font-semibold"
             >
               Later
             </button>
@@ -270,7 +345,7 @@ export default function PipelinePage() {
                 setWonPromptDeal(null);
                 navigate('/bookings');
               }}
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Create Booking
             </button>

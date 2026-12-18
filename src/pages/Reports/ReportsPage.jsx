@@ -23,10 +23,17 @@ import { CITIES, LEAD_SOURCES } from '../../constants/crmConfig';
 import { exportToCsv } from '../../utils/csvExport';
 import { formatINRCompact } from '../../utils/formatters';
 
-const DONUT_COLORS = ['#078C91', '#2E7DDF', '#27A66A', '#F2A23A', '#7C5CFC', '#E45B5B'];
+const DONUT_COLORS = [
+  'var(--color-teal-600)',
+  'var(--color-info)',
+  'var(--color-success)',
+  'var(--color-warning)',
+  'var(--color-purple)',
+  'var(--color-danger)',
+];
 
 export default function ReportsPage() {
-  const { leads, deals, properties, bookings, payments, users, siteVisits, can } = useCRM();
+  const { leads, deals, properties, payments, users, siteVisits, can } = useCRM();
   const [cityFilter, setCityFilter] = useState('All');
 
   const filteredProps = useMemo(
@@ -129,14 +136,14 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reports & Business Analytics"
-        breadcrumbs={[{ label: 'Management', to: '/dashboard' }, { label: 'Reports & Analytics' }]}
+        title="Reports & Analytics"
+        badge={`${deals.length} deals`}
         actions={
           <>
             <select
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E7ECF2] bg-white px-3 text-xs font-semibold text-[#172B45]"
+              className="h-9 rounded-lg border border-edge bg-white px-3 text-xs font-semibold text-ink"
             >
               <option value="All">All Cities</option>
               {CITIES.map((c) => (
@@ -149,7 +156,7 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={handleExportSummary}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
               >
                 <Download className="h-4 w-4" />
                 Export CSV
@@ -161,62 +168,52 @@ export default function ReportsPage() {
 
       {/* Executive Summary Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Closed Won Deal Volume</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#102B46] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Closed Won Deal Volume</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-navy-900 tabular-nums">
             {formatINRCompact(closedRevenue)}
           </div>
-          <div className="mt-1 text-[11px] text-[#27A66A]">
-            Across {deals.filter((d) => d.stage === 'Closed Won').length} closed deals
-          </div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Collections Recorded</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#078C91] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Collections Recorded</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-teal-600 tabular-nums">
             {formatINRCompact(collected)}
           </div>
-          <div className="mt-1 text-[11px] text-[#758397]">
-            From {bookings.length} confirmed bookings
-          </div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Lead-to-Deal Conversion</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#172B45] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Lead-to-Deal Conversion</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-ink tabular-nums">
             {leadConvPct}%
           </div>
-          <div className="mt-1 text-[11px] text-[#758397]">
-            {leads.filter((l) => l.status === 'Converted').length} of {leads.length} total leads
-          </div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Site Visits Completed</div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#172B45] tabular-nums">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Site Visits Completed</div>
+          <div className="mt-1.5 font-display text-2xl font-bold text-ink tabular-nums">
             {siteVisits.filter((v) => v.status === 'Completed').length} / {siteVisits.length}
           </div>
-          <div className="mt-1 text-[11px] text-[#758397]">Scheduled & completed tours</div>
         </div>
       </div>
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Monthly Revenue & Collection Trend */}
-        <div className="lg:col-span-7 rounded-xl border border-[#E7ECF2] bg-white p-5">
-          <h3 className="font-display text-sm font-semibold text-[#172B45]">
+        <div className="lg:col-span-7 rounded-xl border border-edge bg-white p-5">
+          <h3 className="font-display text-sm font-semibold text-ink">
             Monthly Closed Value vs Collections (₹ Cr)
           </h3>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthlyRevenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#758397' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#758397' }} unit=" Cr" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-edge)" />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'var(--color-muted)' }} />
+                <YAxis tick={{ fontSize: 12, fill: 'var(--color-muted)' }} unit=" Cr" />
                 <Tooltip />
                 <Legend />
                 <Line
                   type="monotone"
                   dataKey="closedCr"
                   name="Closed Deals (Cr)"
-                  stroke="#102B46"
+                  stroke="var(--color-navy-900)"
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                 />
@@ -224,7 +221,7 @@ export default function ReportsPage() {
                   type="monotone"
                   dataKey="collectedCr"
                   name="Collections (Cr)"
-                  stroke="#078C91"
+                  stroke="var(--color-teal-600)"
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                 />
@@ -234,8 +231,8 @@ export default function ReportsPage() {
         </div>
 
         {/* Lead Status Donut */}
-        <div className="lg:col-span-5 rounded-xl border border-[#E7ECF2] bg-white p-5">
-          <h3 className="font-display text-sm font-semibold text-[#172B45]">
+        <div className="lg:col-span-5 rounded-xl border border-edge bg-white p-5">
+          <h3 className="font-display text-sm font-semibold text-ink">
             Lead Funnel Breakdown
           </h3>
           <div className="mt-4 h-64">
@@ -263,40 +260,40 @@ export default function ReportsPage() {
         </div>
 
         {/* Lead Source Analysis */}
-        <div className="lg:col-span-6 rounded-xl border border-[#E7ECF2] bg-white p-5">
-          <h3 className="font-display text-sm font-semibold text-[#172B45]">
+        <div className="lg:col-span-6 rounded-xl border border-edge bg-white p-5">
+          <h3 className="font-display text-sm font-semibold text-ink">
             Lead Source Performance
           </h3>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={leadsBySource}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#758397' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#758397' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-edge)" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="total" name="Total Leads" fill="#102B46" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="converted" name="Converted" fill="#078C91" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" name="Total Leads" fill="var(--color-navy-900)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="converted" name="Converted" fill="var(--color-teal-600)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* City Inventory Performance */}
-        <div className="lg:col-span-6 rounded-xl border border-[#E7ECF2] bg-white p-5">
-          <h3 className="font-display text-sm font-semibold text-[#172B45]">
+        <div className="lg:col-span-6 rounded-xl border border-edge bg-white p-5">
+          <h3 className="font-display text-sm font-semibold text-ink">
             Property Inventory by City
           </h3>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={propertyByCity}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" />
-                <XAxis dataKey="city" tick={{ fontSize: 11, fill: '#758397' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#758397' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-edge)" />
+                <XAxis dataKey="city" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="listings" name="Total Listings" fill="#2E7DDF" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="available" name="Available" fill="#27A66A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="listings" name="Total Listings" fill="var(--color-info)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="available" name="Available" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -304,16 +301,16 @@ export default function ReportsPage() {
       </div>
 
       {/* Agent Performance Table */}
-      <div className="rounded-xl border border-[#E7ECF2] bg-white overflow-hidden">
-        <div className="border-b border-[#E7ECF2] px-5 py-4">
-          <h3 className="font-display text-sm font-semibold text-[#172B45]">
+      <div className="rounded-xl border border-edge bg-white overflow-hidden">
+        <div className="border-b border-edge px-5 py-4">
+          <h3 className="font-display text-sm font-semibold text-ink">
             Advisor Performance Scorecard
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-[#E7ECF2] bg-[#F5F7FA]/80 text-[11px] font-semibold uppercase text-[#758397]">
+              <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase text-muted">
                 <th className="px-4 py-3">Advisor</th>
                 <th className="px-4 py-3 text-right">Assigned Leads</th>
                 <th className="px-4 py-3 text-right">Site Visits</th>
@@ -321,17 +318,17 @@ export default function ReportsPage() {
                 <th className="px-4 py-3 text-right">Closed Won Value</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7ECF2]">
+            <tbody className="divide-y divide-edge">
               {agentPerformance.map((row) => (
-                <tr key={row.id} className="hover:bg-[#F5F7FA]/50">
+                <tr key={row.id} className="hover:bg-canvas/50">
                   <td className="px-4 py-3">
-                    <div className="font-semibold text-[#172B45]">{row.name}</div>
-                    <div className="text-[11px] text-[#758397]">{row.title}</div>
+                    <div className="font-semibold text-ink">{row.name}</div>
+                    <div className="text-[11px] text-muted">{row.title}</div>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{row.assignedLeads}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{row.visits}</td>
                   <td className="px-4 py-3 text-right tabular-nums font-medium">{row.wonCount}</td>
-                  <td className="px-4 py-3 text-right tabular-nums font-bold text-[#102B46]">
+                  <td className="px-4 py-3 text-right tabular-nums font-bold text-navy-900">
                     {row.wonValue ? formatINRCompact(row.wonValue) : '₹0'}
                   </td>
                 </tr>

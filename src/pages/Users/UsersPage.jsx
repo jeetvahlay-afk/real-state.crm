@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Edit2, LogIn, Plus, Search, Trash2, UserPlus } from 'lucide-react';
+import { Edit2, LogIn, Plus, Power, Search, Trash2, UserPlus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
@@ -124,35 +125,25 @@ export default function UsersPage() {
       key: 'name',
       label: 'User',
       sortable: true,
-      render: (row) => {
-        const isCurrent = row.id === activeUser?.id;
-        return (
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#102B46] text-[11px] font-bold text-white">
-              {getInitials(row.name)}
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 font-semibold text-[#172B45]">
-                <span>{row.name}</span>
-                {isCurrent && (
-                  <span className="rounded bg-[#078C91]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#078C91]">
-                    You
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] text-[#758397]">{row.email}</div>
-            </div>
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[11px] font-bold text-white">
+            {getInitials(row.name)}
           </div>
-        );
-      },
+          <div>
+            <div className="font-semibold text-ink">{row.name}</div>
+            <div className="text-[11px] text-muted">{row.email}</div>
+          </div>
+        </div>
+      ),
     },
     {
       key: 'title',
       label: 'Title & Dept',
       render: (row) => (
         <div>
-          <div className="text-xs font-medium text-[#172B45]">{row.title || '—'}</div>
-          <div className="text-[11px] text-[#758397]">{row.department || '—'}</div>
+          <div className="text-xs font-medium text-ink">{row.title || '-'}</div>
+          <div className="text-[11px] text-muted">{row.department || '-'}</div>
         </div>
       ),
     },
@@ -160,8 +151,8 @@ export default function UsersPage() {
       key: 'teamId',
       label: 'Team',
       render: (row) => (
-        <span className="text-xs text-[#758397]">
-          {teams.find((t) => t.id === row.teamId)?.name || '—'}
+        <span className="text-xs text-muted">
+          {teams.find((t) => t.id === row.teamId)?.name || '-'}
         </span>
       ),
     },
@@ -172,7 +163,7 @@ export default function UsersPage() {
         <select
           value={row.roleId}
           onChange={(e) => updateUser(row.id, { roleId: e.target.value })}
-          className="h-8 rounded-md border border-[#E7ECF2] bg-[#F5F7FA] px-2 text-xs font-medium text-[#172B45]"
+          className="h-8 rounded-md border border-edge bg-canvas px-2 text-xs font-medium text-ink"
         >
           {roles.map((r) => (
             <option key={r.id} value={r.id}>
@@ -194,45 +185,36 @@ export default function UsersPage() {
       render: (row) => {
         const isCurrent = row.id === activeUser?.id;
         return (
-          <div className="flex items-center justify-end gap-1">
-            {!isCurrent && row.status === 'Active' && (
-              <button
-                type="button"
-                title="Switch session to this user"
-                onClick={() => switchActiveUser(row.id)}
-                className="rounded-md p-1.5 text-[#078C91] hover:bg-[#078C91]/10"
-              >
-                <LogIn className="h-4 w-4" />
-              </button>
-            )}
-            <button
-              type="button"
-              title="Edit user"
-              onClick={() => openEditModal(row)}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#172B45]"
-            >
-              <Edit2 className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                updateUser(row.id, { status: row.status === 'Active' ? 'Inactive' : 'Active' })
-              }
-              className="rounded-md border border-[#E7ECF2] px-2 py-1 text-[11px] font-semibold text-[#172B45] hover:bg-[#F5F7FA]"
-            >
-              {row.status === 'Active' ? 'Deactivate' : 'Activate'}
-            </button>
-            {!isCurrent && (
-              <button
-                type="button"
-                title="Delete user"
-                onClick={() => setDeleteTarget(row)}
-                className="rounded-md p-1.5 text-[#758397] hover:bg-[#E45B5B]/10 hover:text-[#E45B5B]"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          <RowActionsMenu
+            actions={[
+              !isCurrent &&
+                row.status === 'Active' && {
+                  label: 'Switch session',
+                  icon: LogIn,
+                  variant: 'teal',
+                  onClick: () => switchActiveUser(row.id),
+                },
+              {
+                label: 'Edit user',
+                icon: Edit2,
+                onClick: () => openEditModal(row),
+              },
+              {
+                label: row.status === 'Active' ? 'Deactivate' : 'Activate',
+                icon: Power,
+                onClick: () =>
+                  updateUser(row.id, {
+                    status: row.status === 'Active' ? 'Inactive' : 'Active',
+                  }),
+              },
+              !isCurrent && {
+                label: 'Delete user',
+                icon: Trash2,
+                variant: 'danger',
+                onClick: () => setDeleteTarget(row),
+              },
+            ]}
+          />
         );
       },
     },
@@ -241,13 +223,13 @@ export default function UsersPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="User Management"
-        breadcrumbs={[{ label: 'Management', to: '/dashboard' }, { label: 'Users' }]}
+        title="Users"
+        badge={`${filtered.length} of ${users.length}`}
         actions={
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
           >
             <Plus className="h-4 w-4" />
             Create User
@@ -257,41 +239,38 @@ export default function UsersPage() {
 
       {/* User Summary Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Total CRM Accounts</div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#102B46]">{users.length}</div>
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Total CRM Accounts</div>
+          <div className="mt-1 font-display text-2xl font-bold text-navy-900">{users.length}</div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Active Users</div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#27A66A]">{activeCount}</div>
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Active Users</div>
+          <div className="mt-1 font-display text-2xl font-bold text-success">{activeCount}</div>
         </div>
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
-          <div className="text-xs text-[#758397]">Core Deal Roles Covered</div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#078C91]">
+        <div className="rounded-xl border border-edge bg-white p-4">
+          <div className="text-xs text-muted">Core Deal Roles Covered</div>
+          <div className="mt-1 font-display text-2xl font-bold text-teal-600 tabular-nums">
             {dealRolesCovered} / 4
-          </div>
-          <div className="mt-0.5 text-[11px] text-[#758397]">
-            Admin · Sales Agent · Property Mgr · Accountant
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-white p-4 sm:grid-cols-4">
         <div className="relative sm:col-span-2">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search users by name, email, title, or department..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs"
+          className="h-9 rounded-lg border border-edge px-3 text-xs"
         >
           <option value="All">All Roles</option>
           {roles.map((r) => (
@@ -303,7 +282,7 @@ export default function UsersPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs"
+          className="h-9 rounded-lg border border-edge px-3 text-xs"
         >
           <option value="All">All Statuses</option>
           <option value="Active">Active</option>
@@ -316,7 +295,7 @@ export default function UsersPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingUser ? `Edit User — ${editingUser.name}` : 'Create Workspace User'}
+        title={editingUser ? `Edit User: ${editingUser.name}` : 'Create Workspace User'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -326,7 +305,7 @@ export default function UsersPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -337,7 +316,7 @@ export default function UsersPage() {
                 disabled={!!editingUser}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm disabled:bg-[#F5F7FA]"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm disabled:bg-canvas"
               />
             </div>
             <div>
@@ -345,8 +324,7 @@ export default function UsersPage() {
               <input
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+91 98250 12345"
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -354,7 +332,7 @@ export default function UsersPage() {
               <input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -362,7 +340,7 @@ export default function UsersPage() {
               <input
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -370,7 +348,7 @@ export default function UsersPage() {
               <select
                 value={form.roleId}
                 onChange={(e) => setForm({ ...form, roleId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -384,7 +362,7 @@ export default function UsersPage() {
               <select
                 value={form.teamId}
                 onChange={(e) => setForm({ ...form, teamId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -395,14 +373,13 @@ export default function UsersPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold">
-                {editingUser ? 'New Password (optional)' : 'Login Password'}
+                Password
               </label>
               <input
                 type="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder={editingUser ? 'Leave blank to keep' : 'Defaults to skyvista2026'}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -410,13 +387,13 @@ export default function UsersPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               <UserPlus className="h-4 w-4" />
               {editingUser ? 'Save User' : 'Create User'}

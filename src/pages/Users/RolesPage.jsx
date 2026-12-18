@@ -25,17 +25,17 @@ export default function RolesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Roles & Route Management"
-        breadcrumbs={[{ label: 'Management', to: '/dashboard' }, { label: 'Roles & Route Access' }]}
+        title="Roles & Access"
+        badge={`${roles.length} roles`}
         actions={
-          <div className="inline-flex rounded-lg border border-[#E7ECF2] bg-white p-1">
+          <div className="inline-flex rounded-lg border border-edge bg-white p-1">
             <button
               type="button"
               onClick={() => setActiveTab('permissions')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === 'permissions'
-                  ? 'bg-[#078C91] text-white'
-                  : 'text-[#758397] hover:text-[#172B45]'
+                  ? 'bg-teal-600 text-white'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -46,8 +46,8 @@ export default function RolesPage() {
               onClick={() => setActiveTab('routes')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === 'routes'
-                  ? 'bg-[#078C91] text-white'
-                  : 'text-[#758397] hover:text-[#172B45]'
+                  ? 'bg-teal-600 text-white'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <RouteIcon className="h-3.5 w-3.5" />
@@ -73,49 +73,46 @@ export default function RolesPage() {
                 onClick={() => setSelectedRoleId(role.id)}
                 className={`w-full rounded-xl border p-4 text-left transition-all ${
                   isSelected
-                    ? 'border-[#078C91] bg-white ring-1 ring-[#078C91] shadow-sm'
-                    : 'border-[#E7ECF2] bg-white hover:border-[#078C91]/40'
+                    ? 'border-teal-600 bg-white ring-1 ring-teal-600 shadow-sm'
+                    : 'border-edge bg-white hover:border-teal-600/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck
-                      className={`h-4 w-4 ${isSelected ? 'text-[#078C91]' : 'text-[#758397]'}`}
+                      className={`h-4 w-4 ${isSelected ? 'text-teal-600' : 'text-muted'}`}
                     />
-                    <span className="font-display text-sm font-bold text-[#172B45]">
+                    <span className="font-display text-sm font-bold text-ink">
                       {role.name}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded-md bg-[#F5F7FA] px-2 py-0.5 text-[11px] font-semibold text-[#102B46]">
+                    <span className="rounded-md bg-canvas px-2 py-0.5 text-[11px] font-semibold text-navy-900">
                       {count} users
                     </span>
-                    <span className="rounded-md bg-[#078C91]/10 px-2 py-0.5 text-[11px] font-semibold text-[#078C91]">
+                    <span className="rounded-md bg-teal-600/10 px-2 py-0.5 text-[11px] font-semibold text-teal-600">
                       {allowedRoutesCount} routes
                     </span>
                   </div>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#758397]">
-                  {role.description}
-                </p>
               </button>
             );
           })}
         </div>
 
         {/* Right Panel: Permissions Matrix OR Route Access Table */}
-        <div className="lg:col-span-8 rounded-xl border border-[#E7ECF2] bg-white overflow-hidden h-fit">
+        <div className="lg:col-span-8 rounded-xl border border-edge bg-white overflow-hidden h-fit">
           {activeTab === 'permissions' ? (
             <>
-              <div className="border-b border-[#E7ECF2] bg-[#F5F7FA]/60 px-5 py-4">
-                <h2 className="font-display text-base font-bold text-[#172B45]">
-                  {activeRoleObj?.name} — Module Permissions Matrix
+              <div className="border-b border-edge bg-canvas/60 px-5 py-4">
+                <h2 className="font-display text-base font-bold text-ink">
+                  {activeRoleObj?.name}: Module Permissions Matrix
                 </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E7ECF2] bg-[#F5F7FA]/80 text-[11px] font-semibold uppercase text-[#758397]">
+                    <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase text-muted">
                       <th className="px-4 py-3">Module</th>
                       {PERMISSION_ACTIONS.map((act) => (
                         <th key={act} className="px-3 py-3 text-center capitalize">
@@ -124,12 +121,12 @@ export default function RolesPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E7ECF2]">
+                  <tbody className="divide-y divide-edge">
                     {PERMISSION_MODULES.map((mod) => {
                       const granted = activeRoleObj?.permissions?.[mod.id] || [];
                       return (
-                        <tr key={mod.id} className="hover:bg-[#F5F7FA]/40">
-                          <td className="px-4 py-3 font-medium text-[#172B45]">{mod.label}</td>
+                        <tr key={mod.id} className="hover:bg-canvas/40">
+                          <td className="px-4 py-3 font-medium text-ink">{mod.label}</td>
                           {PERMISSION_ACTIONS.map((act) => {
                             const checked = granted.includes(act);
                             return (
@@ -141,7 +138,7 @@ export default function RolesPage() {
                                     toggleRolePermission(activeRoleObj.id, mod.id, act)
                                   }
                                   aria-label={`${activeRoleObj.name} ${mod.label} ${act}`}
-                                  className="h-4 w-4 cursor-pointer rounded border-[#E7ECF2] accent-[#078C91]"
+                                  className="h-4 w-4 cursor-pointer rounded border-edge accent-teal-600"
                                 />
                               </td>
                             );
@@ -155,15 +152,15 @@ export default function RolesPage() {
             </>
           ) : (
             <>
-              <div className="border-b border-[#E7ECF2] bg-[#F5F7FA]/60 px-5 py-4">
-                <h2 className="font-display text-base font-bold text-[#172B45]">
-                  {activeRoleObj?.name} — Protected Route Registry ({APP_ROUTES.length} Routes)
+              <div className="border-b border-edge bg-canvas/60 px-5 py-4">
+                <h2 className="font-display text-base font-bold text-ink">
+                  {activeRoleObj?.name}: Protected Route Registry ({APP_ROUTES.length} Routes)
                 </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E7ECF2] bg-[#F5F7FA]/80 text-[11px] font-semibold uppercase text-[#758397]">
+                    <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase text-muted">
                       <th className="px-4 py-3">Route Path</th>
                       <th className="px-4 py-3">Page</th>
                       <th className="px-4 py-3">Module Guard</th>
@@ -171,18 +168,18 @@ export default function RolesPage() {
                       <th className="px-4 py-3 text-right">Open</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E7ECF2]">
+                  <tbody className="divide-y divide-edge">
                     {APP_ROUTES.map((rt) => {
                       const allowed = roleCanViewModule(rt.module);
                       const isStaticPath = !rt.path.includes(':');
                       return (
-                        <tr key={rt.path} className="hover:bg-[#F5F7FA]/40">
-                          <td className="px-4 py-2.5 font-mono text-[11px] font-semibold text-[#102B46] whitespace-nowrap">
+                        <tr key={rt.path} className="hover:bg-canvas/40">
+                          <td className="px-4 py-2.5 font-mono text-[11px] font-semibold text-navy-900 whitespace-nowrap">
                             {rt.path}
                           </td>
                           <td className="px-4 py-2.5">
-                            <div className="font-semibold text-[#172B45]">{rt.title}</div>
-                            <div className="text-[11px] text-[#758397]">{rt.group}</div>
+                            <div className="font-semibold text-ink">{rt.title}</div>
+                            <div className="text-[11px] text-muted">{rt.group}</div>
                           </td>
                           <td className="px-4 py-2.5">
                             <button
@@ -190,7 +187,7 @@ export default function RolesPage() {
                               onClick={() =>
                                 toggleRolePermission(activeRoleObj.id, rt.module, 'view')
                               }
-                              className="rounded border border-[#E7ECF2] bg-[#F5F7FA] px-2 py-0.5 text-[11px] font-medium text-[#172B45] hover:border-[#078C91]"
+                              className="rounded border border-edge bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink hover:border-teal-600"
                               title={`Toggle ${rt.module} view permission for ${activeRoleObj?.name}`}
                             >
                               {rt.module}
@@ -204,13 +201,13 @@ export default function RolesPage() {
                               <button
                                 type="button"
                                 onClick={() => navigate(rt.path)}
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#078C91] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 hover:underline"
                               >
                                 Visit
                                 <ExternalLink className="h-3 w-3" />
                               </button>
                             ) : (
-                              <span className="text-[11px] text-[#758397]">
+                              <span className="text-[11px] text-muted">
                                 {isStaticPath ? 'Restricted' : 'Dynamic'}
                               </span>
                             )}

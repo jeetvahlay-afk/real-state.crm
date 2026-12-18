@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, Plus, Search, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -13,7 +14,7 @@ import { formatINRCompact, getInitials } from '../../utils/formatters';
 export default function ContactsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { contacts, companies, deals, can, createContact, deleteContact } = useCRM();
+  const { contacts, companies, can, createContact, deleteContact } = useCRM();
 
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -91,12 +92,12 @@ export default function ContactsPage() {
       sortable: true,
       render: (row) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#102B46]/10 text-xs font-bold text-[#102B46]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900/10 text-xs font-bold text-navy-900">
             {getInitials(row.name)}
           </div>
           <div>
-            <div className="font-semibold text-[#172B45]">{row.name}</div>
-            <div className="text-[11px] text-[#758397]">{row.email || row.phone}</div>
+            <div className="font-semibold text-ink">{row.name}</div>
+            {row.email && <div className="text-[11px] text-muted">{row.email}</div>}
           </div>
         </div>
       ),
@@ -104,7 +105,7 @@ export default function ContactsPage() {
     {
       key: 'phone',
       label: 'Phone',
-      render: (row) => <span className="text-xs text-[#172B45]">{row.phone}</span>,
+      render: (row) => <span className="text-xs text-ink">{row.phone}</span>,
     },
     {
       key: 'types',
@@ -114,7 +115,7 @@ export default function ContactsPage() {
           {row.types.map((t) => (
             <span
               key={t}
-              className="rounded-md border border-[#E7ECF2] bg-[#F5F7FA] px-2 py-0.5 text-[11px] font-medium text-[#102B46]"
+              className="rounded-md border border-edge bg-canvas px-2 py-0.5 text-[11px] font-medium text-navy-900"
             >
               {t}
             </span>
@@ -123,18 +124,10 @@ export default function ContactsPage() {
       ),
     },
     {
-      key: 'companyId',
-      label: 'Company',
-      render: (row) => {
-        const comp = companies.find((c) => c.id === row.companyId);
-        return <span className="text-xs text-[#758397]">{comp?.name || 'Individual'}</span>;
-      },
-    },
-    {
       key: 'city',
       label: 'City',
       sortable: true,
-      render: (row) => <span className="text-xs text-[#172B45]">{row.city}</span>,
+      render: (row) => <span className="text-xs text-ink">{row.city}</span>,
     },
     {
       key: 'budgetMax',
@@ -142,18 +135,8 @@ export default function ContactsPage() {
       align: 'right',
       sortable: true,
       render: (row) => (
-        <span className="font-semibold text-[#102B46]">
-          {row.budgetMax ? formatINRCompact(row.budgetMax) : '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'deals',
-      label: 'Deals',
-      align: 'right',
-      render: (row) => (
-        <span className="text-xs font-semibold text-[#078C91]">
-          {deals.filter((d) => d.contactId === row.id).length}
+        <span className="font-semibold text-navy-900">
+          {row.budgetMax ? formatINRCompact(row.budgetMax) : '-'}
         </span>
       ),
     },
@@ -162,24 +145,22 @@ export default function ContactsPage() {
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            onClick={() => navigate(`/contacts/${row.id}`)}
-            className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#078C91]"
-          >
-            <Eye className="h-4 w-4" />
-          </button>
-          {can('contacts', 'delete') && (
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(row)}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#E45B5B]/10 hover:text-[#E45B5B]"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        <RowActionsMenu
+          actions={[
+            {
+              label: 'View profile',
+              icon: Eye,
+              variant: 'teal',
+              onClick: () => navigate(`/contacts/${row.id}`),
+            },
+            can('contacts', 'delete') && {
+              label: 'Delete contact',
+              icon: Trash2,
+              variant: 'danger',
+              onClick: () => setDeleteTarget(row),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -187,14 +168,14 @@ export default function ContactsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Contacts Directory"
-        breadcrumbs={[{ label: 'Sales & Relationships', to: '/dashboard' }, { label: 'Contacts' }]}
+        title="Contacts"
+        badge={`${filtered.length} of ${contacts.length}`}
         actions={
           can('contacts', 'create') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               <Plus className="h-4 w-4" />
               Add Contact
@@ -203,21 +184,21 @@ export default function ContactsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-white p-4 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search contacts by name, phone, email, or city..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            placeholder="Search by contact name, phone, email, or city..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs text-[#172B45]"
+          className="h-9 rounded-lg border border-edge px-3 text-xs text-ink"
         >
           <option value="All">All Segments</option>
           <option value="Buyer">Buyer</option>
@@ -241,39 +222,38 @@ export default function ContactsPage() {
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Full Name *</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Full Name *</label>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Phone *</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Phone *</label>
               <input
                 required
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+91 98250 12345"
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Email</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Email</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Segment</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Segment</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 <option value="Buyer">Buyer</option>
                 <option value="Investor">Investor</option>
@@ -282,11 +262,11 @@ export default function ContactsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">City</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">City</label>
               <select
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -296,11 +276,11 @@ export default function ContactsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Company</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Company</label>
               <select
                 value={form.companyId}
                 onChange={(e) => setForm({ ...form, companyId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 <option value="">Individual</option>
                 {companies.map((c) => (
@@ -312,25 +292,25 @@ export default function ContactsPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#172B45]">Notes</label>
+            <label className="mb-1 block text-xs font-semibold text-ink">Notes</label>
             <textarea
               rows={2}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full rounded-lg border border-[#E7ECF2] p-3 text-sm"
+              className="w-full rounded-lg border border-edge p-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Save Contact
             </button>

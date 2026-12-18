@@ -3,7 +3,7 @@ import { STATUS_BADGE_MAP } from '../../constants/crmConfig';
 
 export default function StatusBadge({ status, className = '', size = 'sm' }) {
   const palette =
-    STATUS_BADGE_MAP[status] || 'bg-[#758397]/12 text-[#5B6778] border-[#758397]/20';
+    STATUS_BADGE_MAP[status] || 'bg-muted/12 text-muted-slate border-muted/20';
   const padding = size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs';
 
   return (

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
-  ArrowUpRight,
   BarChart2,
   BedDouble,
   Calendar,
@@ -15,14 +15,17 @@ import {
   MapPin,
   Maximize2,
   PhoneCall,
-  TrendingUp,
+  Plus,
   Users,
   Zap,
 } from 'lucide-react';
 import { useCRM } from '../../context/CRMContext';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import MiniSparkline from '../../components/common/MiniSparkline';
 import {
   formatArea,
+  formatDate,
   formatINR,
   formatINRCompact,
   formatRelativeSchedule,
@@ -33,7 +36,12 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const {
     properties,
+    leads,
+    deals,
     siteVisits,
+    bookings,
+    payments,
+    contacts,
     activities,
     metrics,
   } = useCRM();
@@ -52,55 +60,85 @@ export default function DashboardPage() {
 
   const recentActivities = activities.slice(0, 4);
 
+  const actionRequiredPayments = useMemo(
+    () =>
+      payments
+        .filter((p) => p.status === 'Overdue' || p.status === 'Pending' || p.status === 'Partially Paid')
+        .sort((a, b) => (a.status === 'Overdue' ? -1 : b.status === 'Overdue' ? 1 : 0))
+        .slice(0, 4),
+    [payments]
+  );
+
+  // Derive sparklines directly from real dataset counts/values
+  const pipelineSpark = useMemo(
+    () => metrics.pipelineStages.map((s) => Math.max(1, s.count)),
+    [metrics.pipelineStages]
+  );
+
+  const propertySpark = useMemo(() => {
+    const cats = ['Residential', 'Commercial', 'Industrial', 'Land'];
+    return cats.map((c) => Math.max(1, properties.filter((p) => p.category === c).length));
+  }, [properties]);
+
+  const leadSpark = useMemo(() => {
+    const stages = ['New', 'Contacted', 'Qualified', 'Site Visit Scheduled', 'Negotiation', 'Converted'];
+    return stages.map((st) => Math.max(1, leads.filter((l) => l.status === st).length));
+  }, [leads]);
+
+  const paymentSpark = useMemo(
+    () => payments.slice(0, 6).map((p) => Math.max(1, Math.round((p.expectedAmount || 100000) / 100000))),
+    [payments]
+  );
+
+  const visitSpark = useMemo(() => {
+    const statuses = ['Scheduled', 'Confirmed', 'Completed', 'Rescheduled'];
+    return statuses.map((st) => Math.max(1, siteVisits.filter((v) => v.status === st).length));
+  }, [siteVisits]);
+
   const kpiCards = [
     {
-      label: 'Total Properties',
+      label: 'Properties',
       value: metrics.totalProperties,
-      change: '+12%',
       icon: Home,
-      iconBg: 'bg-[#078C91]/12 text-[#078C91]',
-      sparkColor: '#078C91',
-      sparkData: [14, 18, 17, 23, 21, 29, 27, 35],
+      iconBg: 'bg-teal-600/12 text-teal-600',
+      sparkColor: 'var(--color-teal-600)',
+      sparkData: propertySpark,
       to: '/properties',
     },
     {
       label: 'Active Leads',
       value: metrics.activeLeads,
-      change: '+18%',
       icon: Users,
-      iconBg: 'bg-[#2E7DDF]/12 text-[#2E7DDF]',
-      sparkColor: '#2E7DDF',
-      sparkData: [22, 26, 24, 32, 30, 38, 36, 46],
+      iconBg: 'bg-info/12 text-info',
+      sparkColor: 'var(--color-info)',
+      sparkData: leadSpark,
       to: '/leads',
     },
     {
-      label: 'Active Deals',
+      label: 'Open Deals',
       value: metrics.activeDeals,
-      change: '+14%',
       icon: Handshake,
-      iconBg: 'bg-[#F2A23A]/15 text-[#D98218]',
-      sparkColor: '#F2A23A',
-      sparkData: [16, 19, 21, 25, 22, 28, 31, 36],
+      iconBg: 'bg-warning/15 text-warning-deep',
+      sparkColor: 'var(--color-warning)',
+      sparkData: pipelineSpark,
       to: '/deals',
     },
     {
-      label: 'Total Revenue',
+      label: 'Closed Revenue',
       value: formatINRCompact(metrics.closedWonValue),
-      change: '+22%',
       icon: IndianRupee,
-      iconBg: 'bg-[#078C91]/12 text-[#078C91]',
-      sparkColor: '#078C91',
-      sparkData: [18, 22, 25, 24, 31, 35, 34, 44],
+      iconBg: 'bg-teal-600/12 text-teal-600',
+      sparkColor: 'var(--color-teal-600)',
+      sparkData: paymentSpark,
       to: '/payments',
     },
     {
-      label: 'Upcoming Visits',
+      label: 'Scheduled Visits',
       value: metrics.upcomingVisits,
-      change: '+10%',
       icon: Calendar,
-      iconBg: 'bg-[#7C5CFC]/12 text-[#7C5CFC]',
-      sparkColor: '#7C5CFC',
-      sparkData: [12, 15, 14, 20, 18, 22, 21, 28],
+      iconBg: 'bg-purple/12 text-purple',
+      sparkColor: 'var(--color-purple)',
+      sparkData: visitSpark,
       to: '/site-visits',
     },
   ];
@@ -108,103 +146,49 @@ export default function DashboardPage() {
   const getActivityIcon = (type) => {
     switch (type) {
       case 'Lead Inquiry':
-        return { Icon: PhoneCall, cls: 'bg-[#078C91]/12 text-[#078C91]' };
+        return { Icon: PhoneCall, cls: 'bg-teal-600/12 text-teal-600' };
       case 'Deal Update':
-        return { Icon: Handshake, cls: 'bg-[#F2A23A]/15 text-[#D98218]' };
+        return { Icon: Handshake, cls: 'bg-warning/15 text-warning-deep' };
       case 'Site Visit':
-        return { Icon: CalendarCheck, cls: 'bg-[#27A66A]/12 text-[#27A66A]' };
+        return { Icon: CalendarCheck, cls: 'bg-success/12 text-success' };
       case 'Payment':
       case 'Invoice':
-        return { Icon: CreditCard, cls: 'bg-[#2E7DDF]/12 text-[#2E7DDF]' };
+        return { Icon: CreditCard, cls: 'bg-info/12 text-info' };
       default:
-        return { Icon: Zap, cls: 'bg-[#7C5CFC]/12 text-[#7C5CFC]' };
+        return { Icon: Zap, cls: 'bg-purple/12 text-purple' };
     }
   };
 
   return (
     <div className="space-y-5">
-      {/* 1. Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#E7ECF2] bg-white shadow-[0_1px_3px_rgba(16,43,70,0.04)]">
-        <div
-          className="absolute inset-0 bg-cover bg-right"
-          style={{ backgroundImage: "url('/images/hero-villa.jpg')" }}
-          aria-hidden="true"
-        />
-        {/* Clean Left-to-Right White Fade for Crisp Contrast */}
-        <div
-          className="absolute inset-0 hidden sm:block"
-          style={{
-            background:
-              'linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.96) 42%, rgba(255,255,255,0.65) 66%, rgba(16,43,70,0.12) 100%)',
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 sm:hidden"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.92) 65%, rgba(255,255,255,0.72) 100%)',
-          }}
-          aria-hidden="true"
-        />
+      {/* Compact Single-Row Operational Header */}
+      <PageHeader
+        title="Overview"
+        badge={`${deals.length} deals`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => navigate('/leads?create=1')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Lead
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/deals?create=1')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Deal
+            </button>
+          </>
+        }
+      />
 
-        <div className="relative z-10 flex flex-col justify-between gap-5 p-5 sm:p-8 lg:flex-row lg:items-center">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E7ECF2] bg-white/90 px-3 py-1 text-xs font-semibold text-[#172B45] shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-[#078C91]" />
-              Real Estate CRM
-            </div>
-            <h1 className="font-display mt-3.5 text-2xl font-bold leading-tight tracking-tight text-[#102B46] sm:text-3xl">
-              Manage Properties, Leads &amp;{' '}
-              <span className="text-[#078C91]">Deal Pipelines</span>
-            </h1>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigate('/properties')}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#102B46] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0B2038] transition-colors"
-              >
-                Properties
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/pipeline')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7ECF2] bg-white/90 px-4 py-2.5 text-xs font-semibold text-[#172B45] hover:bg-white transition-colors"
-              >
-                Sales Pipeline
-              </button>
-            </div>
-          </div>
-
-          {/* Floating Sales Growth Indicator Card */}
-          <div className="w-full sm:w-auto self-start lg:self-center rounded-xl border border-white/80 bg-white/92 p-4 shadow-lg backdrop-blur-sm min-w-[205px]">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#078C91]/12 text-[#078C91]">
-                <TrendingUp className="h-5 w-5" />
-              </div>
-              <div className="text-right">
-                <div className="font-display text-xl font-bold text-[#102B46] tabular-nums">
-                  +28%
-                </div>
-                <div className="text-xs font-semibold text-[#172B45]">Sales Growth</div>
-                <div className="text-[11px] text-[#758397]">This Month</div>
-              </div>
-            </div>
-            <div className="mt-2 flex justify-end">
-              <MiniSparkline
-                data={[15, 19, 17, 25, 29, 34, 42]}
-                color="#078C91"
-                width={150}
-                height={28}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Five KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Five Live KPI Cards */}
+      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -212,7 +196,7 @@ export default function DashboardPage() {
               key={card.label}
               type="button"
               onClick={() => navigate(card.to)}
-              className="group flex items-center justify-between rounded-xl border border-[#E7ECF2] bg-white p-4 text-left shadow-[0_1px_2px_rgba(16,43,70,0.03)] hover:border-[#078C91]/40 hover:shadow-md transition-all"
+              className="group flex items-center justify-between rounded-xl border border-edge bg-surface p-4 text-left shadow-[0_1px_2px_rgba(16,43,70,0.03)] hover:border-teal-600/40 hover:shadow-md transition-all"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
@@ -221,63 +205,56 @@ export default function DashboardPage() {
                   >
                     <Icon className="h-[18px] w-[18px]" />
                   </div>
-                  <span className="truncate text-xs font-medium text-[#758397]">{card.label}</span>
+                  <span className="truncate text-xs font-medium text-muted">{card.label}</span>
                 </div>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-2xl font-bold text-[#172B45] tabular-nums">
+                <div className="mt-3">
+                  <div className="font-display text-2xl font-bold text-ink tabular-nums">
                     {card.value}
-                  </span>
-                  <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#27A66A]">
-                    <ArrowUpRight className="h-3 w-3" />
-                    {card.change}
-                  </span>
+                  </div>
                 </div>
               </div>
               <div className="shrink-0 self-end">
-                <MiniSparkline data={card.sparkData} color={card.sparkColor} width={66} height={32} />
+                <MiniSparkline data={card.sparkData} color={card.sparkColor} width={62} height={30} />
               </div>
             </button>
           );
         })}
       </section>
 
-      {/* 3. Middle Row: Featured Properties + Sales Pipeline + Upcoming Schedule */}
+      {/* Middle Row: Featured Listings + Sales Pipeline + Upcoming Schedule */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Featured Properties (5 cols) */}
-        <div className="xl:col-span-5 rounded-2xl border border-[#E7ECF2] bg-white p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+        {/* Active Listings */}
+        <div className="xl:col-span-5 rounded-2xl border border-edge bg-surface p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Home className="h-4 w-4 text-[#078C91]" />
-              <h2 className="font-display text-[15px] font-semibold text-[#172B45]">
-                Featured Properties
+              <Home className="h-4 w-4 text-teal-600" />
+              <h2 className="font-display text-[15px] font-semibold text-ink">
+                Active Listings
               </h2>
             </div>
             <Link
               to="/properties"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#078C91] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline"
             >
-              View All
+              All Listings
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             {featuredProperties.map((prop) => {
-              const badgeLabel =
-                prop.transactionType === 'Rent' ? 'For Rent' : 'For Sale';
+              const badgeLabel = prop.transactionType === 'Rent' ? 'For Rent' : 'For Sale';
               const badgeClass =
-                prop.transactionType === 'Rent'
-                  ? 'bg-[#2E7DDF] text-white'
-                  : 'bg-[#27A66A] text-white';
+                prop.transactionType === 'Rent' ? 'bg-info text-white' : 'bg-success text-white';
               const isFav = !!favorites[prop.id];
 
               return (
                 <div
                   key={prop.id}
                   onClick={() => navigate(`/properties/${prop.id}`)}
-                  className="group cursor-pointer overflow-hidden rounded-xl border border-[#E7ECF2] bg-white hover:border-[#078C91]/40 hover:shadow-md transition-all"
+                  className="group cursor-pointer overflow-hidden rounded-xl border border-edge bg-surface hover:border-teal-600/40 hover:shadow-md transition-all"
                 >
-                  <div className="relative aspect-[16/11] overflow-hidden bg-[#F5F7FA]">
+                  <div className="relative aspect-[16/11] overflow-hidden bg-canvas">
                     <img
                       src={prop.imageUrl}
                       alt={prop.title}
@@ -290,11 +267,11 @@ export default function DashboardPage() {
                         e.stopPropagation();
                         setFavorites((prev) => ({ ...prev, [prop.id]: !prev[prop.id] }));
                       }}
-                      className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#172B45] shadow-sm hover:bg-white"
+                      className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-surface"
                     >
                       <Heart
                         className={`h-3.5 w-3.5 ${
-                          isFav ? 'fill-[#E45B5B] text-[#E45B5B]' : 'text-[#758397]'
+                          isFav ? 'fill-danger text-danger' : 'text-muted'
                         }`}
                       />
                     </button>
@@ -306,19 +283,17 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="p-3">
-                    <h3 className="truncate text-[13px] font-semibold text-[#172B45]">
-                      {prop.title}
-                    </h3>
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-[#758397]">
-                      <MapPin className="h-3 w-3 shrink-0 text-[#078C91]" />
+                    <h3 className="truncate text-[13px] font-semibold text-ink">{prop.title}</h3>
+                    <div className="mt-1 flex items-center gap-1 text-[11px] text-muted">
+                      <MapPin className="h-3 w-3 shrink-0 text-teal-600" />
                       <span className="truncate">{prop.city}</span>
                     </div>
-                    <div className="mt-2 font-display text-sm font-bold text-[#102B46] tabular-nums">
+                    <div className="mt-2 font-display text-sm font-bold text-navy-900 tabular-nums">
                       {prop.transactionType === 'Rent'
-                        ? `${formatINR(prop.price)} / Month`
+                        ? `${formatINR(prop.price)} / Mo`
                         : formatINRCompact(prop.price)}
                     </div>
-                    <div className="mt-2 flex items-center gap-2.5 border-t border-[#E7ECF2] pt-2 text-[11px] text-[#758397]">
+                    <div className="mt-2 flex items-center gap-2.5 border-t border-edge pt-2 text-[11px] text-muted">
                       {prop.bedrooms > 0 && (
                         <span className="inline-flex items-center gap-1">
                           <BedDouble className="h-3 w-3" />
@@ -337,20 +312,20 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Sales Pipeline (4 cols) */}
-        <div className="xl:col-span-4 rounded-2xl border border-[#E7ECF2] bg-white p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+        {/* Sales Pipeline */}
+        <div className="xl:col-span-4 rounded-2xl border border-edge bg-surface p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <BarChart2 className="h-4 w-4 text-[#078C91]" />
-              <h2 className="font-display text-[15px] font-semibold text-[#172B45]">
-                Sales Pipeline
+              <BarChart2 className="h-4 w-4 text-teal-600" />
+              <h2 className="font-display text-[15px] font-semibold text-ink">
+                Pipeline ({metrics.conversionRate}% won)
               </h2>
             </div>
             <Link
               to="/pipeline"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#078C91] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline"
             >
-              View Details
+              Kanban Board
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -363,12 +338,12 @@ export default function DashboardPage() {
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: stage.color }}
                   />
-                  <span className="truncate text-xs font-medium text-[#172B45]">
-                    {stage.label}
+                  <span className="truncate text-xs font-medium text-ink">
+                    {stage.label} ({stage.count})
                   </span>
                 </div>
                 <div className="col-span-5">
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F0F3F7]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas-alt">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -379,7 +354,7 @@ export default function DashboardPage() {
                     />
                   </div>
                 </div>
-                <div className="col-span-2 text-right text-xs font-semibold text-[#172B45] tabular-nums">
+                <div className="col-span-2 text-right text-xs font-semibold text-ink tabular-nums">
                   {stage.percent}%
                 </div>
               </div>
@@ -387,84 +362,100 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Upcoming Schedule (3 cols) */}
-        <div className="xl:col-span-3 rounded-2xl border border-[#E7ECF2] bg-white p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+        {/* Upcoming Schedule */}
+        <div className="xl:col-span-3 rounded-2xl border border-edge bg-surface p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#078C91]" />
-              <h2 className="font-display text-[15px] font-semibold text-[#172B45]">
-                Upcoming Schedule
+              <Calendar className="h-4 w-4 text-teal-600" />
+              <h2 className="font-display text-[15px] font-semibold text-ink">
+                Upcoming Visits ({metrics.upcomingVisits})
               </h2>
             </div>
             <Link
               to="/calendar"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#078C91] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline"
             >
-              View Calendar
+              Calendar
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="relative space-y-4 pl-4 before:absolute before:bottom-3 before:left-[5px] before:top-3 before:w-[1.5px] before:bg-[#E7ECF2]">
-            {upcomingSchedule.map((visit, idx) => {
-              const prop = properties.find((p) => p.id === visit.propertyId);
-              const dotColor = idx === 0 ? 'bg-[#078C91]' : idx === 1 ? 'bg-[#2E7DDF]' : 'bg-[#27A66A]';
-              return (
-                <button
-                  key={visit.id}
-                  type="button"
-                  onClick={() => navigate('/site-visits')}
-                  className="relative flex w-full items-start gap-3 text-left group"
-                >
-                  <span
-                    className={`absolute -left-4 top-2.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${dotColor}`}
-                  />
-                  <img
-                    src={prop?.imageUrl || '/images/prop-apt-1.jpg'}
-                    alt={visit.title}
-                    className="h-11 w-14 shrink-0 rounded-lg object-cover border border-[#E7ECF2]"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-medium text-[#758397]">
-                      {formatRelativeSchedule(visit.scheduledAt)}
+          {upcomingSchedule.length === 0 ? (
+            <div className="py-8 text-center text-xs text-muted">
+              No visits scheduled.{' '}
+              <button
+                type="button"
+                onClick={() => navigate('/site-visits?create=1')}
+                className="font-semibold text-teal-600 hover:underline"
+              >
+                Schedule visit
+              </button>
+            </div>
+          ) : (
+            <div className="relative space-y-4 pl-4 before:absolute before:bottom-3 before:left-[5px] before:top-3 before:w-[1.5px] before:bg-edge">
+              {upcomingSchedule.map((visit, idx) => {
+                const prop = properties.find((p) => p.id === visit.propertyId);
+                const dotColor = idx === 0 ? 'bg-teal-600' : idx === 1 ? 'bg-info' : 'bg-success';
+                return (
+                  <button
+                    key={visit.id}
+                    type="button"
+                    onClick={() => navigate('/site-visits')}
+                    className="relative flex w-full items-start gap-3 text-left group"
+                  >
+                    <span
+                      className={`absolute -left-4 top-2.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${dotColor}`}
+                    />
+                    <img
+                      src={prop?.imageUrl || '/images/prop-apt-1.jpg'}
+                      alt={visit.title}
+                      className="h-11 w-14 shrink-0 rounded-lg object-cover border border-edge"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[11px] font-medium text-muted">
+                        {formatRelativeSchedule(visit.scheduledAt)}
+                      </div>
+                      <div className="truncate text-xs font-semibold text-ink group-hover:text-teal-600">
+                        {visit.title}
+                      </div>
+                      <div className="truncate text-[11px] text-muted">{visit.location}</div>
                     </div>
-                    <div className="truncate text-xs font-semibold text-[#172B45] group-hover:text-[#078C91]">
-                      {visit.title}
-                    </div>
-                    <div className="truncate text-[11px] text-[#758397]">{visit.location}</div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 4. Bottom Row: Recent Activities + Business Growth Banner */}
+      {/* Bottom Row: Recent Activities + Collections & Dues Queue */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Recent Activities (5 cols) */}
-        <div className="lg:col-span-5 rounded-2xl border border-[#E7ECF2] bg-white p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+        {/* Recent Activities */}
+        <div className="lg:col-span-5 rounded-2xl border border-edge bg-surface p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-[#078C91]" />
-              <h2 className="font-display text-[15px] font-semibold text-[#172B45]">
+              <Zap className="h-4 w-4 text-teal-600" />
+              <h2 className="font-display text-[15px] font-semibold text-ink">
                 Recent Activities
               </h2>
             </div>
-            <Link
-              to="/activities"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#078C91] hover:underline"
-            >
-              View All
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+              <Link
+                to="/activities"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline"
+              >
+                View All
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
           </div>
 
-          <div className="divide-y divide-[#E7ECF2]">
+          <div className="divide-y divide-edge">
             {recentActivities.map((act) => {
               const { Icon, cls } = getActivityIcon(act.type);
               return (
-                <div key={act.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                <div
+                  key={act.id}
+                  className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${cls}`}
@@ -472,11 +463,11 @@ export default function DashboardPage() {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-[#172B45]">{act.title}</p>
-                      <p className="truncate text-[11px] text-[#758397]">{act.actorName}</p>
+                      <p className="truncate text-xs font-semibold text-ink">{act.title}</p>
+                      <p className="truncate text-[11px] text-muted">{act.actorName}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-[11px] text-[#758397]">
+                  <span className="shrink-0 text-[11px] text-muted">
                     {formatTimeAgo(act.timestamp)}
                   </span>
                 </div>
@@ -485,62 +476,64 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Business Growth Banner (7 cols) */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl border border-[#102B46]/20 bg-[#0B2038] p-6 sm:p-7 text-white shadow-sm">
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: "url('/images/banner-towers.jpg')" }}
-            aria-hidden="true"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(95deg, rgba(11,32,56,0.96) 0%, rgba(16,43,70,0.88) 48%, rgba(7,140,145,0.45) 100%)',
-            }}
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="max-w-md">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#13B8B0]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#13B8B0]" />
-                Business Growth
-              </span>
-              <h2 className="font-display mt-3 text-xl font-bold leading-snug sm:text-2xl">
-                Pipeline &amp; Revenue Reports
+        {/* Collections & Pending Dues Queue */}
+        <div className="lg:col-span-7 rounded-2xl border border-edge bg-surface p-5 shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 text-teal-600" />
+              <h2 className="font-display text-[15px] font-semibold text-ink">
+                Collections &amp; Payment Queue
               </h2>
-              <button
-                type="button"
-                onClick={() => navigate('/reports')}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#078C91] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#13B8B0] transition-colors"
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <Link
+                to="/payments"
+                className="inline-flex items-center gap-1 font-semibold text-teal-600 hover:underline"
               >
-                View Reports
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                Manage
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
+          </div>
 
-            <div className="self-start sm:self-end rounded-xl border border-white/15 bg-[#0B2038]/75 p-4 backdrop-blur-sm min-w-[190px]">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#13B8B0]/20 text-[#13B8B0]">
-                  <TrendingUp className="h-5 w-5" />
-                </div>
-                <div className="text-right">
-                  <div className="font-display text-xl font-bold text-white tabular-nums">
-                    +{Math.max(37, metrics.conversionRate)}%
+          <div className="divide-y divide-edge">
+            {actionRequiredPayments.length === 0 ? (
+              <div className="py-8 text-center text-xs text-muted">
+                All {bookings.length} booking schedules are fully collected.
+              </div>
+            ) : (
+              actionRequiredPayments.map((pay) => {
+                const customer = contacts.find((c) => c.id === pay.contactId);
+                const balance = Math.max(0, (pay.expectedAmount || 0) - (pay.amount || 0));
+                return (
+                  <div
+                    key={pay.id}
+                    onClick={() => navigate('/payments')}
+                    className="flex cursor-pointer items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 hover:bg-canvas/60 px-2 -mx-2 rounded-lg transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-ink">
+                          {pay.invoiceNumber}
+                        </span>
+                        <span className="truncate text-xs text-muted">
+                          {customer?.name || 'Customer'} | {pay.type}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-muted">
+                        Due {formatDate(pay.dueDate)}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="font-display text-xs font-bold text-navy-900 tabular-nums">
+                        {formatINRCompact(balance)}
+                      </span>
+                      <StatusBadge status={pay.status} size="xs" />
+                    </div>
                   </div>
-                  <div className="text-xs font-medium text-[#D6E1EC]">Deal Conversion Rate</div>
-                </div>
-              </div>
-              <div className="mt-2 flex justify-end">
-                <MiniSparkline
-                  data={[12, 18, 16, 24, 28, 33, 39]}
-                  color="#13B8B0"
-                  width={145}
-                  height={26}
-                />
-              </div>
-            </div>
+                );
+              })
+            )}
           </div>
         </div>
       </section>

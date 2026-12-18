@@ -61,17 +61,17 @@ export default function LoginPage() {
   const characterStatusText = (() => {
     if (authState === 'success') {
       return mode === 'create'
-        ? 'Account created — opening workspace'
-        : 'Verified — opening workspace';
+        ? 'Account created, opening workspace'
+        : 'Verified, opening workspace';
     }
     if (authState === 'error') return 'Check highlighted fields';
     if (focusField === 'password') {
-      return showPassword ? 'Peeking with one eye' : 'Eyes covered — password hidden';
+      return showPassword ? 'Password visible' : 'Password hidden';
     }
     if (focusField === 'email') {
-      return mode === 'create' ? 'Creating new user profile' : 'Following email input';
+      return mode === 'create' ? 'Entering user details' : 'Entering email';
     }
-    return 'Interactive 3D assistant ready';
+    return 'Ready to sign in';
   })();
 
   const switchMode = (nextMode) => {
@@ -136,9 +136,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F5F7FA] lg:grid lg:grid-cols-12">
+    <div className="flex min-h-[100dvh] flex-col bg-canvas lg:grid lg:grid-cols-12">
       {/* Left / Top: Interactive 3D Character Stage */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-[#0B2038] px-4 py-4 text-white sm:p-8 lg:col-span-7 lg:p-10">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-navy-950 px-4 py-4 text-white sm:p-8 lg:col-span-7 lg:p-10">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -150,15 +150,15 @@ export default function LoginPage() {
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#078C91] text-white shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
             <Building className="h-5 w-5" />
           </div>
           <div>
             <div className="font-display text-base font-bold tracking-tight text-white">
-              Real Estate CRM
+              SkyVista CRM
             </div>
-            <div className="text-[11px] font-medium text-[#9BB0C5]">
-              Manage · Grow · Close
+            <div className="text-[11px] font-medium text-sidebar-muted">
+              Workspace Access
             </div>
           </div>
         </div>
@@ -176,14 +176,14 @@ export default function LoginPage() {
 
         {/* Bottom Status Bar */}
         <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-3 text-xs lg:pt-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] sm:text-xs text-[#D6E1EC] backdrop-blur-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] sm:text-xs text-sidebar-bright backdrop-blur-xs">
             <span
               className={`h-2 w-2 rounded-full ${
                 authState === 'error'
-                  ? 'bg-[#E45B5B]'
+                  ? 'bg-danger'
                   : authState === 'success'
-                  ? 'bg-[#27A66A]'
-                  : 'bg-[#13B8B0]'
+                  ? 'bg-success'
+                  : 'bg-teal-500'
               }`}
             />
             <span>{characterStatusText}</span>
@@ -195,20 +195,20 @@ export default function LoginPage() {
       <section className="flex flex-1 items-start justify-center bg-white px-5 py-7 sm:items-center sm:px-10 sm:py-10 lg:col-span-5">
         <div className="w-full max-w-[400px]">
           <div className="mb-6">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#172B45] sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {mode === 'create' ? 'Create user' : 'Sign in'}
             </h1>
           </div>
 
           {/* Mode Toggle: Sign in / Create user */}
-          <div className="mb-6 grid grid-cols-2 rounded-xl border border-[#E7ECF2] bg-[#F5F7FA] p-1">
+          <div className="mb-6 grid grid-cols-2 rounded-xl border border-edge bg-canvas p-1">
             <button
               type="button"
               onClick={() => switchMode('login')}
               className={`rounded-lg py-2 text-xs font-semibold transition-all ${
                 mode === 'login'
-                  ? 'bg-white text-[#102B46] shadow-2xs'
-                  : 'text-[#758397] hover:text-[#172B45]'
+                  ? 'bg-white text-navy-900 shadow-2xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Sign in
@@ -218,8 +218,8 @@ export default function LoginPage() {
               onClick={() => switchMode('create')}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
                 mode === 'create'
-                  ? 'bg-white text-[#078C91] shadow-2xs'
-                  : 'text-[#758397] hover:text-[#172B45]'
+                  ? 'bg-white text-teal-600 shadow-2xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -232,12 +232,12 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="create-name"
-                  className="mb-1.5 block text-xs font-semibold text-[#172B45]"
+                  className="mb-1.5 block text-xs font-semibold text-ink"
                 >
                   Full name
                 </label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
                     id="create-name"
                     type="text"
@@ -249,15 +249,14 @@ export default function LoginPage() {
                       if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
                       if (authState === 'error') setAuthState('idle');
                     }}
-                    placeholder="e.g., Rohan Mehta"
-                    className={`h-11 w-full rounded-lg border bg-[#F5F7FA]/55 pl-10 pr-3.5 text-base sm:text-sm text-[#172B45] focus:bg-white focus:outline-none transition-colors ${
+                    className={`h-11 w-full rounded-lg border bg-canvas/55 pl-10 pr-3.5 text-base sm:text-sm text-ink focus:bg-white focus:outline-none transition-colors ${
                       errors.name
-                        ? 'border-[#E45B5B] focus:border-[#E45B5B]'
-                        : 'border-[#E7ECF2] focus:border-[#078C91]'
+                        ? 'border-danger focus:border-danger'
+                        : 'border-edge focus:border-teal-600'
                     }`}
                   />
                 </div>
-                {errors.name && <p className="mt-1.5 text-xs text-[#E45B5B]">{errors.name}</p>}
+                {errors.name && <p className="mt-1.5 text-xs text-danger">{errors.name}</p>}
               </div>
             )}
 
@@ -265,12 +264,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-email"
-                className="mb-1.5 block text-xs font-semibold text-[#172B45]"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 Work email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   id="login-email"
                   type="email"
@@ -283,16 +282,15 @@ export default function LoginPage() {
                     if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
                     if (authState === 'error') setAuthState('idle');
                   }}
-                  placeholder="name@aureliacrm.in"
-                  className={`h-11 w-full rounded-lg border bg-[#F5F7FA]/55 pl-10 pr-3.5 text-base sm:text-sm text-[#172B45] placeholder:text-[#758397]/75 focus:bg-white focus:outline-none transition-colors ${
+                  className={`h-11 w-full rounded-lg border bg-canvas/55 pl-10 pr-3.5 text-base sm:text-sm text-ink placeholder:text-muted/75 focus:bg-white focus:outline-none transition-colors ${
                     errors.email
-                      ? 'border-[#E45B5B] focus:border-[#E45B5B]'
-                      : 'border-[#E7ECF2] focus:border-[#078C91]'
+                      ? 'border-danger focus:border-danger'
+                      : 'border-edge focus:border-teal-600'
                   }`}
                 />
               </div>
               {errors.email && (
-                <p className="mt-1.5 text-xs text-[#E45B5B]">{errors.email}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.email}</p>
               )}
             </div>
 
@@ -301,36 +299,35 @@ export default function LoginPage() {
                 <div>
                   <label
                     htmlFor="create-phone"
-                    className="mb-1.5 block text-xs font-semibold text-[#172B45]"
+                    className="mb-1.5 block text-xs font-semibold text-ink"
                   >
                     Phone
                   </label>
                   <div className="relative">
-                    <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+                    <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                     <input
                       id="create-phone"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98250 12345"
-                      className="h-11 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/55 pl-9 pr-3 text-base sm:text-sm text-[#172B45] focus:border-[#078C91] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-lg border border-edge bg-canvas/55 pl-9 pr-3 text-base sm:text-sm text-ink focus:border-teal-600 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
                 <div>
                   <label
                     htmlFor="create-role"
-                    className="mb-1.5 block text-xs font-semibold text-[#172B45]"
+                    className="mb-1.5 block text-xs font-semibold text-ink"
                   >
                     Role
                   </label>
                   <div className="relative">
-                    <Shield className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+                    <Shield className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                     <select
                       id="create-role"
                       value={roleId}
                       onChange={(e) => setRoleId(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/55 pl-9 pr-2 text-base sm:text-sm text-[#172B45] focus:border-[#078C91] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-lg border border-edge bg-canvas/55 pl-9 pr-2 text-base sm:text-sm text-ink focus:border-teal-600 focus:bg-white focus:outline-none"
                     >
                       {roles.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -347,12 +344,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-xs font-semibold text-[#172B45]"
+                className="mb-1.5 block text-xs font-semibold text-ink"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
@@ -365,11 +362,10 @@ export default function LoginPage() {
                     if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
                     if (authState === 'error') setAuthState('idle');
                   }}
-                  placeholder={mode === 'create' ? 'Create a password (4+ chars)' : 'Enter password'}
-                  className={`h-11 w-full rounded-lg border bg-[#F5F7FA]/55 pl-10 pr-11 text-base sm:text-sm text-[#172B45] placeholder:text-[#758397]/75 focus:bg-white focus:outline-none transition-colors ${
+                  className={`h-11 w-full rounded-lg border bg-canvas/55 pl-10 pr-11 text-base sm:text-sm text-ink placeholder:text-muted/75 focus:bg-white focus:outline-none transition-colors ${
                     errors.password
-                      ? 'border-[#E45B5B] focus:border-[#E45B5B]'
-                      : 'border-[#E7ECF2] focus:border-[#078C91]'
+                      ? 'border-danger focus:border-danger'
+                      : 'border-edge focus:border-teal-600'
                   }`}
                 />
                 <button
@@ -380,24 +376,24 @@ export default function LoginPage() {
                     setFocusField('password');
                   }}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#172B45] transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1.5 text-xs text-[#E45B5B]">{errors.password}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.password}</p>
               )}
             </div>
 
             {mode === 'login' && (
               <div className="flex items-center text-xs">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[#172B45]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-ink">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#E7ECF2] accent-[#078C91]"
+                    className="h-4 w-4 rounded border-edge accent-teal-600"
                   />
                   <span>Keep session active</span>
                 </label>
@@ -408,7 +404,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={authState === 'success'}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#078C91] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#06757a] active:scale-[0.99] disabled:opacity-80 transition-all"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 active:scale-[0.99] disabled:opacity-80 transition-all"
             >
               {authState === 'success' ? (
                 <>
@@ -424,8 +420,8 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 border-t border-[#E7ECF2] pt-4">
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#758397]">
+          <div className="mt-5 border-t border-edge pt-4">
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
               CRM Role Accounts
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -440,8 +436,8 @@ export default function LoginPage() {
                     onClick={() => selectPersona(user)}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       isSelected
-                        ? 'border-[#078C91] bg-[#078C91]/10 text-[#078C91]'
-                        : 'border-[#E7ECF2] bg-[#F5F7FA] text-[#172B45] hover:border-[#078C91]/40'
+                        ? 'border-teal-600 bg-teal-600/10 text-teal-600'
+                        : 'border-edge bg-canvas text-ink hover:border-teal-600/40'
                     }`}
                   >
                     {role.name}

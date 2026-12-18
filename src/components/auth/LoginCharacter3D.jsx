@@ -425,6 +425,14 @@ export default function LoginCharacter3D({
     let errorShakeTime = 0;
     let prevAuthState = 'idle';
 
+    const cssVar = (name, fallback) => {
+      if (typeof window === 'undefined') return fallback;
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    };
+    const themeDangerColor = cssVar('--color-danger', '#E45B5B');
+    const themeSuccessColor = cssVar('--color-success', '#27A66A');
+
     const lerp = THREE.MathUtils.lerp;
     const targetSkinCol = new THREE.Color();
     const targetBellyCol = new THREE.Color();
@@ -467,9 +475,9 @@ export default function LoginCharacter3D({
 
       // Pedestal Glow
       if (status === 'error') {
-        targetRingCol.setHex(0xe45b5b);
+        targetRingCol.set(themeDangerColor);
       } else if (status === 'success') {
-        targetRingCol.setHex(0x27a66a);
+        targetRingCol.set(themeSuccessColor);
       } else {
         targetRingCol.setHex(roleTheme.ringHex);
       }

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BookOpenCheck, Eye, Plus, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -72,12 +73,12 @@ export default function BookingsPage() {
       sortable: true,
       render: (row) => (
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#078C91]/10 text-[#078C91]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-600">
             <BookOpenCheck className="h-4 w-4" />
           </div>
           <div>
-            <div className="font-semibold text-[#172B45]">{row.code}</div>
-            <div className="text-[11px] text-[#758397]">{formatDate(row.bookingDate)}</div>
+            <div className="font-semibold text-ink">{row.code}</div>
+            <div className="text-[11px] text-muted">{formatDate(row.bookingDate)}</div>
           </div>
         </div>
       ),
@@ -87,7 +88,7 @@ export default function BookingsPage() {
       label: 'Customer',
       render: (row) => {
         const c = contacts.find((x) => x.id === row.contactId);
-        return <span className="font-medium text-[#172B45]">{c?.name || '—'}</span>;
+        return <span className="font-medium text-ink">{c?.name || '-'}</span>;
       },
     },
     {
@@ -97,8 +98,8 @@ export default function BookingsPage() {
         const p = properties.find((x) => x.id === row.propertyId);
         return (
           <div>
-            <div className="text-xs font-medium text-[#172B45]">{p?.title || '—'}</div>
-            <div className="text-[11px] text-[#758397]">{p?.city}</div>
+            <div className="text-xs font-medium text-ink">{p?.title || '-'}</div>
+            <div className="text-[11px] text-muted">{p?.city}</div>
           </div>
         );
       },
@@ -109,14 +110,8 @@ export default function BookingsPage() {
       sortable: true,
       align: 'right',
       render: (row) => (
-        <span className="font-semibold text-[#102B46]">{formatINRCompact(row.agreedValue)}</span>
+        <span className="font-semibold text-navy-900">{formatINRCompact(row.agreedValue)}</span>
       ),
-    },
-    {
-      key: 'bookingAmount',
-      label: 'Booking Token',
-      align: 'right',
-      render: (row) => <span className="text-xs font-medium">{formatINR(row.bookingAmount)}</span>,
     },
     {
       key: 'collected',
@@ -126,7 +121,7 @@ export default function BookingsPage() {
         const paid = payments
           .filter((p) => p.bookingId === row.id)
           .reduce((s, p) => s + (Number(p.amount) || 0), 0);
-        return <span className="font-semibold text-[#27A66A]">{formatINRCompact(paid)}</span>;
+        return <span className="font-semibold text-success">{formatINRCompact(paid)}</span>;
       },
     },
     {
@@ -140,16 +135,16 @@ export default function BookingsPage() {
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setDetailBooking(row);
-          }}
-          className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#078C91]"
-        >
-          <Eye className="h-4 w-4" />
-        </button>
+        <RowActionsMenu
+          actions={[
+            {
+              label: 'View booking',
+              icon: Eye,
+              variant: 'teal',
+              onClick: () => setDetailBooking(row),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -157,14 +152,14 @@ export default function BookingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Booking Management"
-        breadcrumbs={[{ label: 'Financial Management', to: '/dashboard' }, { label: 'Bookings' }]}
+        title="Bookings"
+        badge={`${filtered.length} of ${bookings.length}`}
         actions={
           can('finance', 'create') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               <Plus className="h-4 w-4" />
               New Booking
@@ -173,21 +168,21 @@ export default function BookingsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-white p-4 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by booking code, customer, or property..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs"
+          className="h-9 rounded-lg border border-edge px-3 text-xs"
         >
           <option value="All">All Statuses</option>
           {BOOKING_STATUSES.map((s) => (
@@ -217,7 +212,7 @@ export default function BookingsPage() {
               <select
                 value={form.contactId}
                 onChange={(e) => setForm({ ...form, contactId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {contacts.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -239,7 +234,7 @@ export default function BookingsPage() {
                     bookingAmount: p ? Math.round(p.price * 0.1) : form.bookingAmount,
                   });
                 }}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -255,7 +250,7 @@ export default function BookingsPage() {
                 required
                 value={form.agreedValue}
                 onChange={(e) => setForm({ ...form, agreedValue: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -265,7 +260,7 @@ export default function BookingsPage() {
                 required
                 value={form.bookingAmount}
                 onChange={(e) => setForm({ ...form, bookingAmount: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -274,7 +269,7 @@ export default function BookingsPage() {
             <select
               value={form.paymentPlan}
               onChange={(e) => setForm({ ...form, paymentPlan: e.target.value })}
-              className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+              className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
             >
               <option value="Construction Linked Plan (CLP)">Construction Linked Plan (CLP)</option>
               <option value="20-80 Bank Disbursal">20-80 Bank Disbursal</option>
@@ -286,13 +281,13 @@ export default function BookingsPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Confirm Booking
             </button>
@@ -305,36 +300,35 @@ export default function BookingsPage() {
         open={!!detailBooking}
         onClose={() => setDetailBooking(null)}
         title={`Booking ${detailBooking?.code || ''}`}
-        subtitle={detailBooking?.paymentPlan}
       >
         {detailBooking && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#F5F7FA] p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-canvas p-3">
               <div>
-                <span className="text-[#758397]">Customer:</span>{' '}
+                <span className="text-muted">Customer:</span>{' '}
                 <strong>
                   {contacts.find((c) => c.id === detailBooking.contactId)?.name}
                 </strong>
               </div>
               <div>
-                <span className="text-[#758397]">Property:</span>{' '}
+                <span className="text-muted">Property:</span>{' '}
                 <strong>
                   {properties.find((p) => p.id === detailBooking.propertyId)?.title}
                 </strong>
               </div>
               <div>
-                <span className="text-[#758397]">Agreed Value:</span>{' '}
+                <span className="text-muted">Agreed Value:</span>{' '}
                 <strong>{formatINR(detailBooking.agreedValue)}</strong>
               </div>
               <div>
-                <span className="text-[#758397]">Booking Token:</span>{' '}
+                <span className="text-muted">Booking Token:</span>{' '}
                 <strong>{formatINR(detailBooking.bookingAmount)}</strong>
               </div>
             </div>
 
             {can('finance', 'edit') && (
               <div>
-                <label className="mb-1 block font-semibold text-[#172B45]">
+                <label className="mb-1 block font-semibold text-ink">
                   Booking Status
                 </label>
                 <select
@@ -343,7 +337,7 @@ export default function BookingsPage() {
                     updateBookingStatus(detailBooking.id, e.target.value);
                     setDetailBooking({ ...detailBooking, status: e.target.value });
                   }}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 font-semibold"
+                  className="h-9 w-full rounded-lg border border-edge px-3 font-semibold"
                 >
                   {BOOKING_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -355,20 +349,20 @@ export default function BookingsPage() {
             )}
 
             <div>
-              <h4 className="mb-2 font-semibold text-[#172B45]">Linked Payment Schedule</h4>
+              <h4 className="mb-2 font-semibold text-ink">Linked Payment Schedule</h4>
               <div className="space-y-2">
                 {payments
                   .filter((p) => p.bookingId === detailBooking.id)
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between rounded-lg border border-[#E7ECF2] p-2.5"
+                      className="flex items-center justify-between rounded-lg border border-edge p-2.5"
                     >
                       <div>
-                        <div className="font-semibold text-[#172B45]">
+                        <div className="font-semibold text-ink">
                           {p.invoiceNumber} · {p.type}
                         </div>
-                        <div className="text-[11px] text-[#758397]">
+                        <div className="text-[11px] text-muted">
                           Due {formatDate(p.dueDate)} · Expected {formatINR(p.expectedAmount)}
                         </div>
                       </div>

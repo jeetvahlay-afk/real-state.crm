@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, GitBranch, Plus, Search, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
+import RowActionsMenu from '../../components/common/RowActionsMenu';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
@@ -83,8 +84,8 @@ export default function DealsPage() {
       sortable: true,
       render: (row) => (
         <div>
-          <div className="font-semibold text-[#172B45]">{row.title}</div>
-          <div className="text-[11px] text-[#758397]">{row.code}</div>
+          <div className="font-semibold text-ink">{row.title}</div>
+          <div className="text-[11px] text-muted">{row.code}</div>
         </div>
       ),
     },
@@ -93,7 +94,7 @@ export default function DealsPage() {
       label: 'Customer',
       render: (row) => {
         const contact = contacts.find((c) => c.id === row.contactId);
-        return <span className="text-xs font-medium text-[#172B45]">{contact?.name || '—'}</span>;
+        return <span className="text-xs font-medium text-ink">{contact?.name || '-'}</span>;
       },
     },
     {
@@ -102,8 +103,8 @@ export default function DealsPage() {
       render: (row) => {
         const prop = properties.find((p) => p.id === row.propertyId);
         return (
-          <span className="text-xs text-[#758397]">
-            {prop ? `${prop.title} (${prop.city})` : '—'}
+          <span className="text-xs text-muted">
+            {prop ? `${prop.title} (${prop.city})` : '-'}
           </span>
         );
       },
@@ -114,7 +115,7 @@ export default function DealsPage() {
       sortable: true,
       align: 'right',
       render: (row) => (
-        <span className="font-semibold text-[#102B46]">{formatINRCompact(row.value)}</span>
+        <span className="font-semibold text-navy-900">{formatINRCompact(row.value)}</span>
       ),
     },
     {
@@ -124,49 +125,32 @@ export default function DealsPage() {
       render: (row) => <StatusBadge status={row.stage} />,
     },
     {
-      key: 'probability',
-      label: 'Prob.',
-      sortable: true,
-      align: 'right',
-      render: (row) => <span className="text-xs font-semibold text-[#078C91]">{row.probability}%</span>,
-    },
-    {
       key: 'expectedCloseDate',
       label: 'Target Close',
       sortable: true,
-      render: (row) => <span className="text-xs text-[#758397]">{formatDate(row.expectedCloseDate)}</span>,
-    },
-    {
-      key: 'assignedAgentId',
-      label: 'Advisor',
-      render: (row) => {
-        const agent = users.find((u) => u.id === row.assignedAgentId);
-        return <span className="text-xs text-[#172B45]">{agent?.name || '—'}</span>;
-      },
+      render: (row) => <span className="text-xs text-muted">{formatDate(row.expectedCloseDate)}</span>,
     },
     {
       key: 'actions',
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            onClick={() => navigate(`/deals/${row.id}`)}
-            className="rounded-md p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#078C91]"
-          >
-            <Eye className="h-4 w-4" />
-          </button>
-          {can('deals', 'delete') && (
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(row)}
-              className="rounded-md p-1.5 text-[#758397] hover:bg-[#E45B5B]/10 hover:text-[#E45B5B]"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        <RowActionsMenu
+          actions={[
+            {
+              label: 'View deal',
+              icon: Eye,
+              variant: 'teal',
+              onClick: () => navigate(`/deals/${row.id}`),
+            },
+            can('deals', 'delete') && {
+              label: 'Delete deal',
+              icon: Trash2,
+              variant: 'danger',
+              onClick: () => setDeleteTarget(row),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -174,23 +158,23 @@ export default function DealsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Deals Management"
-        breadcrumbs={[{ label: 'Sales & Relationships', to: '/dashboard' }, { label: 'Deals' }]}
+        title="Deals"
+        badge={`${filtered.length} of ${deals.length}`}
         actions={
           <>
             <button
               type="button"
               onClick={() => navigate('/pipeline')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7ECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FA]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
             >
-              <GitBranch className="h-3.5 w-3.5 text-[#078C91]" />
+              <GitBranch className="h-3.5 w-3.5 text-teal-600" />
               Kanban Board
             </button>
             {can('deals', 'create') && (
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
               >
                 <Plus className="h-4 w-4" />
                 Create Deal
@@ -200,21 +184,21 @@ export default function DealsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-white p-4 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search deals by title, code, or customer..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            placeholder="Search by deal title, deal code, or customer..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={stageFilter}
           onChange={(e) => setStageFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E7ECF2] px-3 text-xs text-[#172B45]"
+          className="h-9 rounded-lg border border-edge px-3 text-xs text-ink"
         >
           <option value="All">All Stages</option>
           {DEAL_STAGES.map((s) => (
@@ -243,8 +227,7 @@ export default function DealsPage() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g., Luxury Villa — Priya Patel"
-              className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+              className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -253,7 +236,7 @@ export default function DealsPage() {
               <select
                 value={form.contactId}
                 onChange={(e) => setForm({ ...form, contactId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {contacts.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -274,7 +257,7 @@ export default function DealsPage() {
                     value: p?.price || form.value,
                   });
                 }}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -290,7 +273,7 @@ export default function DealsPage() {
                 required
                 value={form.value}
                 onChange={(e) => setForm({ ...form, value: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -298,7 +281,7 @@ export default function DealsPage() {
               <select
                 value={form.stage}
                 onChange={(e) => setForm({ ...form, stage: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {DEAL_STAGES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -312,7 +295,7 @@ export default function DealsPage() {
               <select
                 value={form.assignedAgentId}
                 onChange={(e) => setForm({ ...form, assignedAgentId: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -327,7 +310,7 @@ export default function DealsPage() {
                 type="date"
                 value={form.expectedCloseDate}
                 onChange={(e) => setForm({ ...form, expectedCloseDate: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -337,20 +320,20 @@ export default function DealsPage() {
               rows={2}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full rounded-lg border border-[#E7ECF2] p-3 text-sm"
+              className="w-full rounded-lg border border-edge p-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Create Deal
             </button>

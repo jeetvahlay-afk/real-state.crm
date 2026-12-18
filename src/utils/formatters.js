@@ -40,12 +40,12 @@ export function formatNumberIN(value) {
 }
 
 export function formatArea(sqFt) {
-  if (!sqFt) return '—';
+  if (!sqFt) return '-';
   return `${inNumberFormatter.format(Number(sqFt))} Sq.Ft`;
 }
 
 export function formatDate(dateStr, options = {}) {
-  if (!dateStr) return '—';
+  if (!dateStr) return '-';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString('en-IN', {
@@ -57,7 +57,7 @@ export function formatDate(dateStr, options = {}) {
 }
 
 export function formatDateTime(dateStr) {
-  if (!dateStr) return '—';
+  if (!dateStr) return '-';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
   return d.toLocaleString('en-IN', {
@@ -71,7 +71,7 @@ export function formatDateTime(dateStr) {
 }
 
 export function formatRelativeSchedule(dateStr, referenceNow = new Date('2026-12-18T09:00:00+05:30')) {
-  if (!dateStr) return '—';
+  if (!dateStr) return '-';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
   const timePart = d.toLocaleTimeString('en-IN', {

@@ -54,12 +54,12 @@ export default function OwnersPage() {
       sortable: true,
       render: (row) => (
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#078C91]/10 text-[#078C91]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-600">
             <UserCheck className="h-4 w-4" />
           </div>
           <div>
-            <div className="font-semibold text-[#172B45]">{row.name}</div>
-            <div className="text-[11px] text-[#758397]">{row.email}</div>
+            <div className="font-semibold text-ink">{row.name}</div>
+            <div className="text-[11px] text-muted">{row.email}</div>
           </div>
         </div>
       ),
@@ -72,7 +72,7 @@ export default function OwnersPage() {
       label: 'Linked Properties',
       align: 'right',
       render: (row) => (
-        <span className="font-semibold text-[#078C91]">
+        <span className="font-semibold text-teal-600">
           {properties.filter((p) => p.ownerId === row.id).length}
         </span>
       ),
@@ -80,22 +80,21 @@ export default function OwnersPage() {
     {
       key: 'agreementEnd',
       label: 'Mandate Valid Till',
-      render: (row) => <span className="text-xs text-[#758397]">{formatDate(row.agreementEnd)}</span>,
+      render: (row) => <span className="text-xs text-muted">{formatDate(row.agreementEnd)}</span>,
     },
-    { key: 'preferredChannel', label: 'Preferred Channel' },
   ];
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Property Owners & Landlords"
-        breadcrumbs={[{ label: 'Property Operations', to: '/dashboard' }, { label: 'Property Owners' }]}
+        title="Property Owners"
+        badge={`${filtered.length} of ${owners.length}`}
         actions={
           can('properties', 'create') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               <Plus className="h-4 w-4" />
               Add Owner
@@ -104,15 +103,15 @@ export default function OwnersPage() {
         }
       />
 
-      <div className="rounded-xl border border-[#E7ECF2] bg-white p-4">
+      <div className="rounded-xl border border-edge bg-white p-4">
         <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758397]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search owners by name, type, or city..."
-            className="h-9 w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/60 pl-9 pr-3 text-xs focus:border-[#078C91] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -128,7 +127,7 @@ export default function OwnersPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -136,7 +135,7 @@ export default function OwnersPage() {
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 <option value="Individual">Individual</option>
                 <option value="Developer">Developer</option>
@@ -151,7 +150,7 @@ export default function OwnersPage() {
                 required
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -160,7 +159,7 @@ export default function OwnersPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
             <div>
@@ -168,7 +167,7 @@ export default function OwnersPage() {
               <select
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -183,7 +182,7 @@ export default function OwnersPage() {
                 type="date"
                 value={form.agreementEnd}
                 onChange={(e) => setForm({ ...form, agreementEnd: e.target.value })}
-                className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
               />
             </div>
           </div>
@@ -191,13 +190,13 @@ export default function OwnersPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Save Owner
             </button>

@@ -13,8 +13,8 @@ export default function ConfirmDialog({
 }) {
   const btnClass =
     tone === 'danger'
-      ? 'bg-[#E45B5B] hover:bg-[#cc4a4a] text-white'
-      : 'bg-[#078C91] hover:bg-[#06757a] text-white';
+      ? 'bg-danger hover:bg-danger-hover text-white'
+      : 'bg-teal-600 hover:bg-teal-700 text-white';
 
   return (
     <Modal
@@ -27,7 +27,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#E7ECF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FA] transition-colors"
+            className="rounded-lg border border-edge bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas transition-colors"
           >
             Cancel
           </button>
@@ -45,10 +45,10 @@ export default function ConfirmDialog({
       }
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E45B5B]/10 text-[#E45B5B]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger/10 text-danger">
           <AlertTriangle className="h-5 w-5" />
         </div>
-        <p className="text-sm leading-relaxed text-[#758397]">{message}</p>
+        <p className="text-sm leading-relaxed text-muted">{message}</p>
       </div>
     </Modal>
   );

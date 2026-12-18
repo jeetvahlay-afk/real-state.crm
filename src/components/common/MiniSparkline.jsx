@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function MiniSparkline({
   data = [18, 22, 19, 27, 25, 34, 32, 41],
-  color = '#078C91',
+  color = 'var(--color-teal-600)',
   height = 36,
   width = 88,
 }) {
@@ -19,7 +19,7 @@ export default function MiniSparkline({
 
   const linePath = `M ${points.join(' L ')}`;
   const areaPath = `${linePath} L ${width},${height} L 0,${height} Z`;
-  const gradId = `spark-${color.replace('#', '')}-${data.join('')}`;
+  const gradId = `spark-${color.replace(/[^a-zA-Z0-9_-]/g, '')}-${data.join('')}`;
 
   return (
     <svg

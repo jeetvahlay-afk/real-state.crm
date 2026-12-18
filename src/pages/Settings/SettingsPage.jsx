@@ -23,13 +23,13 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Workspace Settings"
-        breadcrumbs={[{ label: 'Management', to: '/dashboard' }, { label: 'Settings' }]}
+        title="Settings"
+        badge={settings.currency}
         actions={
           <button
             type="button"
             onClick={() => setResetOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E45B5B]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#E45B5B] hover:bg-[#E45B5B]/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-white px-3.5 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Reset Data
@@ -40,8 +40,8 @@ export default function SettingsPage() {
       <form onSubmit={handleSave} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Company & Business Information */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-4">
-            <h2 className="font-display text-sm font-semibold text-[#172B45]">
+          <div className="rounded-xl border border-edge bg-white p-5 space-y-4">
+            <h2 className="font-display text-sm font-semibold text-ink">
               Company Profile & Business Registration
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -50,7 +50,7 @@ export default function SettingsPage() {
                 <input
                   value={form.companyName}
                   onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div>
@@ -58,7 +58,7 @@ export default function SettingsPage() {
                 <input
                   value={form.legalName}
                   onChange={(e) => setForm({ ...form, legalName: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div>
@@ -66,7 +66,7 @@ export default function SettingsPage() {
                 <input
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div>
@@ -74,7 +74,7 @@ export default function SettingsPage() {
                 <input
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div>
@@ -82,7 +82,7 @@ export default function SettingsPage() {
                 <input
                   value={form.gstNumber}
                   onChange={(e) => setForm({ ...form, gstNumber: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div>
@@ -90,7 +90,7 @@ export default function SettingsPage() {
                 <input
                   value={form.reraRegistration}
                   onChange={(e) => setForm({ ...form, reraRegistration: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -98,14 +98,14 @@ export default function SettingsPage() {
                 <input
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-4">
-            <h2 className="font-display text-sm font-semibold text-[#172B45]">
+          <div className="rounded-xl border border-edge bg-white p-5 space-y-4">
+            <h2 className="font-display text-sm font-semibold text-ink">
               Currency, Automation & Notifications
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -114,7 +114,7 @@ export default function SettingsPage() {
                 <select
                   value={form.currency}
                   onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 >
                   <option value="INR">INR (₹ Indian Digit Grouping)</option>
                 </select>
@@ -124,7 +124,7 @@ export default function SettingsPage() {
                 <select
                   value={form.timezone}
                   onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm"
+                  className="h-9 w-full rounded-lg border border-edge px-3 text-sm"
                 >
                   <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST)</option>
                 </select>
@@ -159,9 +159,9 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={!!form[item.key]}
                     onChange={(e) => setForm({ ...form, [item.key]: e.target.checked })}
-                    className="h-4 w-4 rounded accent-[#078C91]"
+                    className="h-4 w-4 rounded accent-teal-600"
                   />
-                  <span className="text-[#172B45]">{item.label}</span>
+                  <span className="text-ink">{item.label}</span>
                 </label>
               ))}
             </div>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
             <div className="pt-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
               >
                 <Save className="h-4 w-4" />
                 Save Preferences
@@ -180,45 +180,45 @@ export default function SettingsPage() {
 
         {/* Configurations Reference */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-3">
-            <h3 className="font-display text-sm font-semibold text-[#172B45]">
+          <div className="rounded-xl border border-edge bg-white p-5 space-y-3">
+            <h3 className="font-display text-sm font-semibold text-ink">
               Configured Pipeline Stages
             </h3>
             <div className="space-y-2">
               {DEAL_STAGES.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between rounded-lg border border-[#E7ECF2] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-edge px-3 py-2 text-xs"
                 >
-                  <span className="flex items-center gap-2 font-medium text-[#172B45]">
+                  <span className="flex items-center gap-2 font-medium text-ink">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                     {s.label}
                   </span>
-                  <span className="text-[#758397]">{s.probability}% prob</span>
+                  <span className="text-muted">{s.probability}% prob</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E7ECF2] bg-white p-5 space-y-3">
-            <h3 className="font-display text-sm font-semibold text-[#172B45]">
+          <div className="rounded-xl border border-edge bg-white p-5 space-y-3">
+            <h3 className="font-display text-sm font-semibold text-ink">
               Lead Sources & Property Categories
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {LEAD_SOURCES.map((s) => (
                 <span
                   key={s.id}
-                  className="rounded-md border border-[#E7ECF2] bg-[#F5F7FA] px-2.5 py-1 text-[11px] font-medium text-[#102B46]"
+                  className="rounded-md border border-edge bg-canvas px-2.5 py-1 text-[11px] font-medium text-navy-900"
                 >
                   {s.name}
                 </span>
               ))}
             </div>
-            <div className="border-t border-[#E7ECF2] pt-3 flex flex-wrap gap-1.5">
+            <div className="border-t border-edge pt-3 flex flex-wrap gap-1.5">
               {PROPERTY_TYPES.map((t) => (
                 <span
                   key={t}
-                  className="rounded-md border border-[#078C91]/20 bg-[#078C91]/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#078C91]"
+                  className="rounded-md border border-teal-600/20 bg-teal-600/[0.06] px-2.5 py-1 text-[11px] font-medium text-teal-600"
                 >
                   {t}
                 </span>

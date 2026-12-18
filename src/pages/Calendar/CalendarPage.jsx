@@ -118,13 +118,13 @@ export default function CalendarPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Calendar & Schedule"
-        breadcrumbs={[{ label: 'Workspace', to: '/dashboard' }, { label: 'Calendar' }]}
+        title="Calendar"
+        badge={`${combinedEvents.length} events`}
         actions={
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
           >
             <Plus className="h-4 w-4" />
             Schedule Event
@@ -133,20 +133,20 @@ export default function CalendarPage() {
       />
 
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[#E7ECF2] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => shiftCursor(-1)}
             aria-label="Previous period"
-            className="rounded-lg border border-[#E7ECF2] p-1.5 text-[#172B45] hover:bg-[#F5F7FA]"
+            className="rounded-lg border border-edge p-1.5 text-ink hover:bg-canvas"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => setCursorDate(new Date('2026-12-18T09:00:00'))}
-            className="rounded-lg border border-[#E7ECF2] px-3 py-1.5 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FA]"
+            className="rounded-lg border border-edge px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas"
           >
             Today
           </button>
@@ -154,11 +154,11 @@ export default function CalendarPage() {
             type="button"
             onClick={() => shiftCursor(1)}
             aria-label="Next period"
-            className="rounded-lg border border-[#E7ECF2] p-1.5 text-[#172B45] hover:bg-[#F5F7FA]"
+            className="rounded-lg border border-edge p-1.5 text-ink hover:bg-canvas"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <h2 className="ml-2 font-display text-base font-semibold text-[#172B45]">
+          <h2 className="ml-2 font-display text-base font-semibold text-ink">
             {viewMode === 'day'
               ? cursorDate.toLocaleDateString('en-IN', {
                   weekday: 'long',
@@ -170,7 +170,7 @@ export default function CalendarPage() {
           </h2>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#E7ECF2] bg-[#F5F7FA] p-1">
+        <div className="inline-flex rounded-lg border border-edge bg-canvas p-1">
           {['month', 'week', 'day'].map((mode) => (
             <button
               key={mode}
@@ -178,8 +178,8 @@ export default function CalendarPage() {
               onClick={() => setViewMode(mode)}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 viewMode === mode
-                  ? 'bg-white text-[#078C91] shadow-2xs'
-                  : 'text-[#758397] hover:text-[#172B45]'
+                  ? 'bg-white text-teal-600 shadow-2xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {mode}
@@ -198,7 +198,7 @@ export default function CalendarPage() {
                 ev.date.getMonth() === cursorDate.getMonth() &&
                 ev.date.getFullYear() === cursorDate.getFullYear()
             ).length === 0 ? (
-              <div className="rounded-xl border border-[#E7ECF2] bg-white py-10 text-center text-xs text-[#758397]">
+              <div className="rounded-xl border border-edge bg-white py-10 text-center text-xs text-muted">
                 No events scheduled in {monthTitle}.
               </div>
             ) : (
@@ -213,16 +213,16 @@ export default function CalendarPage() {
                     key={ev.id}
                     type="button"
                     onClick={() => setSelectedEvent(ev)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E7ECF2] bg-white p-3.5 text-left"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-edge bg-white p-3.5 text-left"
                   >
                     <div className="min-w-0">
-                      <div className="text-[11px] font-semibold text-[#078C91]">
+                      <div className="text-[11px] font-semibold text-teal-600">
                         {formatDateTime(ev.date)}
                       </div>
-                      <div className="mt-0.5 truncate text-xs font-semibold text-[#172B45]">
+                      <div className="mt-0.5 truncate text-xs font-semibold text-ink">
                         {ev.title}
                       </div>
-                      <div className="truncate text-[11px] text-[#758397]">{ev.location}</div>
+                      <div className="truncate text-[11px] text-muted">{ev.location}</div>
                     </div>
                     <StatusBadge status={ev.status} size="xs" />
                   </button>
@@ -231,19 +231,19 @@ export default function CalendarPage() {
           </div>
 
           {/* Tablet / Desktop 7-Column Month Grid */}
-          <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#E7ECF2] bg-white">
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-edge bg-white">
             <div className="min-w-[680px]">
-              <div className="grid grid-cols-7 border-b border-[#E7ECF2] bg-[#F5F7FA]/80">
+              <div className="grid grid-cols-7 border-b border-edge bg-canvas/80">
                 {WEEKDAYS.map((day) => (
                   <div
                     key={day}
-                    className="px-3 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#758397]"
+                    className="px-3 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-muted"
                   >
                     {day}
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 divide-x divide-y divide-[#E7ECF2]">
+              <div className="grid grid-cols-7 divide-x divide-y divide-edge">
                 {monthDays.map((day) => {
                   const inMonth = day.getMonth() === cursorDate.getMonth();
                   const isToday = isSameDay(day, new Date('2026-12-18'));
@@ -252,16 +252,16 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={day.toISOString()}
-                      className={`min-h-[108px] p-2 ${inMonth ? 'bg-white' : 'bg-[#F5F7FA]/50'}`}
+                      className={`min-h-[108px] p-2 ${inMonth ? 'bg-white' : 'bg-canvas/50'}`}
                     >
                       <div className="mb-1.5 flex items-center justify-between">
                         <span
                           className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
                             isToday
-                              ? 'bg-[#078C91] text-white'
+                              ? 'bg-teal-600 text-white'
                               : inMonth
-                              ? 'text-[#172B45]'
-                              : 'text-[#758397]/60'
+                              ? 'text-ink'
+                              : 'text-muted/60'
                           }`}
                         >
                           {day.getDate()}
@@ -275,15 +275,15 @@ export default function CalendarPage() {
                             onClick={() => setSelectedEvent(ev)}
                             className={`block w-full truncate rounded px-1.5 py-1 text-left text-[11px] font-medium transition-colors ${
                               ev.kind === 'visit'
-                                ? 'bg-[#078C91]/12 text-[#078C91] hover:bg-[#078C91]/20'
-                                : 'bg-[#F2A23A]/15 text-[#B86E08] hover:bg-[#F2A23A]/25'
+                                ? 'bg-teal-600/12 text-teal-600 hover:bg-teal-600/20'
+                                : 'bg-warning/15 text-warning-dark hover:bg-warning/25'
                             }`}
                           >
                             {ev.title}
                           </button>
                         ))}
                         {dayEvents.length > 3 && (
-                          <div className="px-1 text-[10px] font-medium text-[#758397]">
+                          <div className="px-1 text-[10px] font-medium text-muted">
                             +{dayEvents.length - 3} more
                           </div>
                         )}
@@ -307,36 +307,36 @@ export default function CalendarPage() {
               <div
                 key={day.toISOString()}
                 className={`rounded-xl border bg-white p-3 min-h-[260px] ${
-                  isToday ? 'border-[#078C91]' : 'border-[#E7ECF2]'
+                  isToday ? 'border-teal-600' : 'border-edge'
                 }`}
               >
-                <div className="mb-3 border-b border-[#E7ECF2] pb-2">
-                  <div className="text-[11px] font-semibold uppercase text-[#758397]">
+                <div className="mb-3 border-b border-edge pb-2">
+                  <div className="text-[11px] font-semibold uppercase text-muted">
                     {day.toLocaleDateString('en-IN', { weekday: 'short' })}
                   </div>
-                  <div className="font-display text-lg font-bold text-[#172B45]">
+                  <div className="font-display text-lg font-bold text-ink">
                     {day.getDate()}
                   </div>
                 </div>
                 <div className="space-y-2">
                   {dayEvents.length === 0 ? (
-                    <p className="text-[11px] text-[#758397]">No events</p>
+                    <p className="text-[11px] text-muted">No events</p>
                   ) : (
                     dayEvents.map((ev) => (
                       <button
                         key={ev.id}
                         type="button"
                         onClick={() => setSelectedEvent(ev)}
-                        className="w-full rounded-lg border border-[#E7ECF2] bg-[#F5F7FA]/70 p-2 text-left hover:border-[#078C91]/40"
+                        className="w-full rounded-lg border border-edge bg-canvas/70 p-2 text-left hover:border-teal-600/40"
                       >
-                        <div className="text-[10px] font-semibold text-[#078C91]">
+                        <div className="text-[10px] font-semibold text-teal-600">
                           {ev.date.toLocaleTimeString('en-IN', {
                             hour: '2-digit',
                             minute: '2-digit',
                             hour12: true,
                           })}
                         </div>
-                        <div className="mt-0.5 text-xs font-semibold text-[#172B45] line-clamp-2">
+                        <div className="mt-0.5 text-xs font-semibold text-ink line-clamp-2">
                           {ev.title}
                         </div>
                       </button>
@@ -351,10 +351,10 @@ export default function CalendarPage() {
 
       {/* Day View */}
       {viewMode === 'day' && (
-        <div className="rounded-xl border border-[#E7ECF2] bg-white p-5">
-          <div className="divide-y divide-[#E7ECF2]">
+        <div className="rounded-xl border border-edge bg-white p-5">
+          <div className="divide-y divide-edge">
             {combinedEvents.filter((ev) => isSameDay(ev.date, cursorDate)).length === 0 ? (
-              <div className="py-12 text-center text-sm text-[#758397]">
+              <div className="py-12 text-center text-sm text-muted">
                 No visits or follow-ups scheduled for this day.
               </div>
             ) : (
@@ -364,15 +364,15 @@ export default function CalendarPage() {
                   <div
                     key={ev.id}
                     onClick={() => setSelectedEvent(ev)}
-                    className="flex cursor-pointer items-center justify-between gap-4 py-3.5 hover:bg-[#F5F7FA]/60 px-2 rounded-lg"
+                    className="flex cursor-pointer items-center justify-between gap-4 py-3.5 hover:bg-canvas/60 px-2 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#078C91]/10 text-[#078C91]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-600/10 text-teal-600">
                         <CalendarIcon className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-[#172B45]">{ev.title}</div>
-                        <div className="mt-0.5 flex items-center gap-3 text-xs text-[#758397]">
+                        <div className="text-sm font-semibold text-ink">{ev.title}</div>
+                        <div className="mt-0.5 flex items-center gap-3 text-xs text-muted">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" />
                             {formatDateTime(ev.date)}
@@ -397,7 +397,6 @@ export default function CalendarPage() {
         open={!!selectedEvent}
         onClose={() => setSelectedEvent(null)}
         title={selectedEvent?.title || 'Event Details'}
-        subtitle={selectedEvent ? formatDateTime(selectedEvent.date) : ''}
         footer={
           selectedEvent?.kind === 'visit' && (
             <>
@@ -407,7 +406,7 @@ export default function CalendarPage() {
                   updateSiteVisit(selectedEvent.id, { status: 'Completed' });
                   setSelectedEvent(null);
                 }}
-                className="rounded-lg bg-[#27A66A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1f8b58]"
+                className="rounded-lg bg-success px-3.5 py-2 text-xs font-semibold text-white hover:bg-success-dark"
               >
                 Mark Completed
               </button>
@@ -417,7 +416,7 @@ export default function CalendarPage() {
                   updateSiteVisit(selectedEvent.id, { status: 'Cancelled' });
                   setSelectedEvent(null);
                 }}
-                className="rounded-lg border border-[#E45B5B]/30 px-3.5 py-2 text-xs font-semibold text-[#E45B5B] hover:bg-[#E45B5B]/10"
+                className="rounded-lg border border-danger/30 px-3.5 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
               >
                 Cancel Visit
               </button>
@@ -428,19 +427,19 @@ export default function CalendarPage() {
         {selectedEvent && (
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-[#758397]">Type</span>
-              <span className="font-medium text-[#172B45]">{selectedEvent.type}</span>
+              <span className="text-muted">Type</span>
+              <span className="font-medium text-ink">{selectedEvent.type}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#758397]">Status</span>
+              <span className="text-muted">Status</span>
               <StatusBadge status={selectedEvent.status} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#758397]">Location / Owner</span>
-              <span className="font-medium text-[#172B45]">{selectedEvent.location}</span>
+              <span className="text-muted">Location / Owner</span>
+              <span className="font-medium text-ink">{selectedEvent.location}</span>
             </div>
             {selectedEvent.raw?.notes && (
-              <div className="rounded-lg bg-[#F5F7FA] p-3 text-xs text-[#172B45]">
+              <div className="rounded-lg bg-canvas p-3 text-xs text-ink">
                 {selectedEvent.raw.notes}
               </div>
             )}
@@ -456,7 +455,7 @@ export default function CalendarPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+            <label className="mb-1 block text-xs font-semibold text-ink">
               Event Title *
             </label>
             <input
@@ -464,17 +463,16 @@ export default function CalendarPage() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g., Site Visit – Skyline Towers"
-              className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+              className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Event Type</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Event Type</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 <option value="Site Visit">Site Visit</option>
                 <option value="Client Meeting">Client Meeting</option>
@@ -483,7 +481,7 @@ export default function CalendarPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Date & Time *
               </label>
               <input
@@ -491,15 +489,15 @@ export default function CalendarPage() {
                 required
                 value={form.scheduledAt}
                 onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })}
-                className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Customer</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Customer</label>
               <select
                 value={form.contactId}
                 onChange={(e) => setForm({ ...form, contactId: e.target.value })}
-                className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {contacts.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -509,11 +507,11 @@ export default function CalendarPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#172B45]">Property</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Property</label>
               <select
                 value={form.propertyId}
                 onChange={(e) => setForm({ ...form, propertyId: e.target.value })}
-                className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+                className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -524,25 +522,25 @@ export default function CalendarPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#172B45]">Location</label>
+            <label className="mb-1 block text-xs font-semibold text-ink">Location</label>
             <input
               type="text"
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
-              className="h-10 w-full rounded-lg border border-[#E7ECF2] px-3 text-sm focus:border-[#078C91] focus:outline-none"
+              className="h-10 w-full rounded-lg border border-edge px-3 text-sm focus:border-teal-600 focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="rounded-lg border border-[#E7ECF2] px-4 py-2 text-xs font-semibold text-[#172B45]"
+              className="rounded-lg border border-edge px-4 py-2 text-xs font-semibold text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#078C91] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06757a]"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
             >
               Schedule Event
             </button>

@@ -6,7 +6,6 @@ export default function Modal({
   open,
   onClose,
   title,
-  subtitle,
   children,
   size = 'md',
   footer,
@@ -40,7 +39,7 @@ export default function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 bg-[#0B2038]/55 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-navy-950/55 backdrop-blur-[1px]"
             onClick={onClose}
           />
           <motion.div
@@ -48,25 +47,24 @@ export default function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`relative z-10 flex max-h-[92dvh] sm:max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl sm:rounded-xl border border-[#E7ECF2] bg-white shadow-xl ${sizeClass}`}
+            className={`relative z-10 flex max-h-[92dvh] sm:max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl sm:rounded-xl border border-edge bg-white shadow-xl ${sizeClass}`}
           >
-            <div className="flex items-start justify-between border-b border-[#E7ECF2] px-5 py-4">
+            <div className="flex items-start justify-between border-b border-edge px-5 py-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#172B45]">{title}</h2>
-                {subtitle && <p className="mt-0.5 text-xs text-[#758397]">{subtitle}</p>}
+                <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-[#758397] hover:bg-[#F5F7FA] hover:text-[#172B45] transition-colors"
+                className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
             {footer && (
-              <div className="flex items-center justify-end gap-2.5 border-t border-[#E7ECF2] bg-[#F5F7FA]/60 px-5 py-3.5">
+              <div className="flex items-center justify-end gap-2.5 border-t border-edge bg-canvas/60 px-5 py-3.5">
                 {footer}
               </div>
             )}
