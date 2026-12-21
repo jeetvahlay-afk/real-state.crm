@@ -42,18 +42,8 @@ const LoansPage = lazy(() => import('../pages/Payments/LoansPage'));
 const CampaignsPage = lazy(() => import('../pages/Brokers/CampaignsPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
-function PageSkeleton() {
-  return (
-    <div className="space-y-4 animate-pulse">
-      <div className="h-8 w-56 rounded-lg bg-edge" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-24 rounded-xl bg-white border border-edge" />
-        ))}
-      </div>
-      <div className="h-72 rounded-xl bg-white border border-edge" />
-    </div>
-  );
+function AuthSkeleton() {
+  return <div className="min-h-[100dvh] bg-navy-950" />;
 }
 
 function RequireAuth({ children }) {
@@ -84,13 +74,19 @@ export default function AppRouter() {
 
   return (
     <BrowserRouter>
-      <Suspense fallback={<PageSkeleton />}>
-        <Routes>
+      <Routes>
           <Route
             path="/"
             element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
           />
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/login"
+            element={
+              <Suspense fallback={<AuthSkeleton />}>
+                <LoginPage />
+              </Suspense>
+            }
+          />
           <Route
             element={
               <RequireAuth>
@@ -397,7 +393,6 @@ export default function AppRouter() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
-      </Suspense>
     </BrowserRouter>
   );
 }

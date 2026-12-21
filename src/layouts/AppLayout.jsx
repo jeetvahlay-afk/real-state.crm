@@ -1,8 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Sidebar from '../components/layout/Sidebar';
 import Topbar from '../components/layout/Topbar';
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="h-8 w-56 rounded-lg bg-edge" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-24 rounded-xl bg-surface border border-edge" />
+        ))}
+      </div>
+      <div className="h-72 rounded-xl bg-surface border border-edge" />
+    </div>
+  );
+}
 
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(
@@ -33,7 +47,9 @@ export default function AppLayout() {
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="mx-auto max-w-[1440px]"
           >
-            <Outlet />
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </motion.div>
         </main>
       </div>
