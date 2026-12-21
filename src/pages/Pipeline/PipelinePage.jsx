@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, CheckCircle2, Columns3, Eye, List, Plus, Search, XCircle } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
+import DataTable from '../../components/common/DataTable';
 import Modal from '../../components/common/Modal';
 import RowActionsMenu from '../../components/common/RowActionsMenu';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -20,6 +21,7 @@ export default function PipelinePage() {
   const [layoutMode, setLayoutMode] = useState('list'); // list | board
   const [query, setQuery] = useState('');
   const [agentFilter, setAgentFilter] = useState('All');
+  const [stageFilter, setStageFilter] = useState('All');
   const [draggedDealId, setDraggedDealId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
   const [lostModalDeal, setLostModalDeal] = useState(null);
@@ -50,6 +52,14 @@ export default function PipelinePage() {
       return matchQ && matchA;
     });
   }, [deals, contacts, properties, query, agentFilter]);
+
+  const listDeals = useMemo(() => {
+    const visibleIds = new Set(visibleStages.map((s) => s.id));
+    return filteredDeals.filter((d) => {
+      if (!visibleIds.has(d.stage)) return false;
+      return stageFilter === 'All' || d.stage === stageFilter;
+    });
+  }, [filteredDeals, visibleStages, stageFilter]);
 
   if (!can('deals', 'view')) {
     return <AccessRestricted />;
@@ -126,7 +136,10 @@ export default function PipelinePage() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setViewMode(tab.id)}
+                  onClick={() => {
+                    setViewMode(tab.id);
+                    setStageFilter('All');
+                  }}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
                     viewMode === tab.id
                       ? 'bg-surface text-teal-600 shadow-2xs'
@@ -163,6 +176,21 @@ export default function PipelinePage() {
             className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
           />
         </div>
+        {layoutMode === 'list' && (
+          <select
+            value={stageFilter}
+            onChange={(e) => setStageFilter(e.target.value)}
+            aria-label="Filter by stage"
+            className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+          >
+            <option value="All">All Stages</option>
+            {visibleStages.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        )}
         <select
           value={agentFilter}
           onChange={(e) => setAgentFilter(e.target.value)}
@@ -177,188 +205,157 @@ export default function PipelinePage() {
         </select>
       </div>
 
-      {/* Pipeline View: List (Default) or Board (Cards) */}
+      {/* Pipeline View: List (Default Single Table) or Board (Cards) */}
       {layoutMode === 'list' ? (
-        (() => {
-          const nonEmptyStages = visibleStages
-            .map((stage) => {
-              const stageDeals = filteredDeals.filter((d) => d.stage === stage.id);
-              return {
-                stage,
-                stageDeals,
-                stageValue: stageDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0),
-              };
-            })
-            .filter((g) => g.stageDeals.length > 0);
-
-          if (nonEmptyStages.length === 0) {
-            return (
-              <div className="rounded-xl border border-edge bg-surface py-12 text-center">
-                <p className="text-sm font-medium text-ink">No deals match your filters.</p>
-                {(query || agentFilter !== 'All') && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setAgentFilter('All');
-                    }}
-                    className="mt-3 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700"
-                  >
-                    Reset Filters
-                  </button>
-                )}
-              </div>
-            );
+        <DataTable
+          data={listDeals}
+          emptyTitle="No deals match your filters."
+          emptyAction={
+            (query || agentFilter !== 'All' || stageFilter !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setAgentFilter('All');
+                  setStageFilter('All');
+                }}
+                className="rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+              >
+                Reset Filters
+              </button>
+            )
           }
-
-          return (
-            <div className="overflow-hidden rounded-xl border border-edge bg-surface shadow-[0_1px_2px_rgba(16,43,70,0.03)]">
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-edge bg-canvas/80 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                      <th className="px-4 py-3">Deal</th>
-                      <th className="px-4 py-3">Customer</th>
-                      <th className="px-4 py-3">Advisor</th>
-                      <th className="px-4 py-3">Closing</th>
-                      <th className="px-4 py-3 text-right">Value</th>
-                      <th className="px-4 py-3">Stage</th>
-                      <th className="w-12 px-3 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-edge">
-                    {nonEmptyStages.map(({ stage, stageDeals, stageValue }) => (
-                      <React.Fragment key={stage.id}>
-                        <tr className="bg-canvas/55">
-                          <td colSpan={7} className="px-4 py-2">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="h-2.5 w-2.5 rounded-full"
-                                  style={{ backgroundColor: stage.color }}
-                                />
-                                <span className="font-display text-xs font-bold text-ink">
-                                  {stage.label}
-                                </span>
-                                <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-navy-900 tabular-nums border border-edge">
-                                  {stageDeals.length}
-                                </span>
-                              </div>
-                              <span className="text-xs font-bold text-navy-900 tabular-nums">
-                                {formatINRCompact(stageValue)}
-                              </span>
-                            </div>
-                          </td>
-                        </tr>
-                        {stageDeals.map((deal) => {
-                          const contact = contacts.find((c) => c.id === deal.contactId);
-                          const property = properties.find((p) => p.id === deal.propertyId);
-                          const agent = users.find((u) => u.id === deal.assignedAgentId);
-                          const nextStage = getNextStage(deal.stage);
-                          return (
-                            <tr
-                              key={deal.id}
-                              onClick={() => navigate(`/deals/${deal.id}`)}
-                              className="cursor-pointer transition-colors hover:bg-canvas/60"
-                            >
-                              <td className="px-4 py-3 min-w-[200px]">
-                                <div className="font-semibold text-ink">{deal.title}</div>
-                                <div className="mt-0.5 text-[11px] text-muted truncate max-w-[260px]">
-                                  {property?.title || 'Property'}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap text-ink">
-                                {contact?.name || '-'}
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
-                                <div className="flex items-center gap-1.5 text-muted">
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[9px] font-bold text-white">
-                                    {getInitials(agent?.name || 'A')}
-                                  </span>
-                                  <span>{agent?.name?.split(' ')[0] || 'Agent'}</span>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap text-muted tabular-nums">
-                                {formatDate(deal.expectedCloseDate, {
-                                  month: 'short',
-                                  day: '2-digit',
-                                  year: 'numeric',
-                                })}
-                              </td>
-                              <td className="px-4 py-3 whitespace-nowrap text-right font-display text-sm font-bold text-navy-900 tabular-nums">
-                                {formatINRCompact(deal.value)}
-                              </td>
-                              <td
-                                className="px-4 py-3 whitespace-nowrap"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <select
-                                  value={deal.stage}
-                                  disabled={!can('deals', 'edit')}
-                                  onChange={(e) => moveDealToStage(deal, e.target.value)}
-                                  aria-label={`Stage for ${deal.title}`}
-                                  className="h-8 w-[140px] rounded-lg border border-edge bg-canvas/60 px-2 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-                                >
-                                  {DEAL_STAGES.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                      {s.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              </td>
-                              <td
-                                className="px-3 py-3 text-right"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <RowActionsMenu
-                                  label={`Actions for ${deal.title}`}
-                                  items={[
-                                    {
-                                      label: 'View Deal',
-                                      icon: Eye,
-                                      onClick: () => navigate(`/deals/${deal.id}`),
-                                    },
-                                    ...(nextStage
-                                      ? [
-                                          {
-                                            label: `Move to ${nextStage}`,
-                                            icon: ArrowRight,
-                                            hidden: !can('deals', 'edit'),
-                                            onClick: () => moveDealToStage(deal, nextStage),
-                                          },
-                                        ]
-                                      : []),
-                                    {
-                                      label: 'Mark Closed Won',
-                                      icon: CheckCircle2,
-                                      hidden:
-                                        !can('deals', 'edit') ||
-                                        deal.stage === 'Closed Won',
-                                      onClick: () => moveDealToStage(deal, 'Closed Won'),
-                                    },
-                                    {
-                                      label: 'Mark Closed Lost',
-                                      icon: XCircle,
-                                      danger: true,
-                                      hidden:
-                                        !can('deals', 'edit') ||
-                                        deal.stage === 'Closed Lost',
-                                      onClick: () => moveDealToStage(deal, 'Closed Lost'),
-                                    },
-                                  ]}
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </React.Fragment>
+          onRowClick={(deal) => navigate(`/deals/${deal.id}`)}
+          columns={[
+            {
+              key: 'title',
+              label: 'Deal',
+              sortable: true,
+              render: (deal) => {
+                const property = properties.find((p) => p.id === deal.propertyId);
+                return (
+                  <div>
+                    <div className="font-semibold text-ink">{deal.title}</div>
+                    <div className="text-[11px] text-muted">{property?.title || 'Property'}</div>
+                  </div>
+                );
+              },
+            },
+            {
+              key: 'contactId',
+              label: 'Customer',
+              sortable: true,
+              sortValue: (deal) => contacts.find((c) => c.id === deal.contactId)?.name || '',
+              render: (deal) => contacts.find((c) => c.id === deal.contactId)?.name || '-',
+            },
+            {
+              key: 'assignedAgentId',
+              label: 'Advisor',
+              sortable: true,
+              sortValue: (deal) => users.find((u) => u.id === deal.assignedAgentId)?.name || '',
+              render: (deal) => {
+                const agent = users.find((u) => u.id === deal.assignedAgentId);
+                return (
+                  <div className="flex items-center gap-1.5 text-muted">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[9px] font-bold text-white">
+                      {getInitials(agent?.name || 'A')}
+                    </span>
+                    <span>{agent?.name?.split(' ')[0] || 'Agent'}</span>
+                  </div>
+                );
+              },
+            },
+            {
+              key: 'expectedCloseDate',
+              label: 'Closing',
+              sortable: true,
+              render: (deal) =>
+                formatDate(deal.expectedCloseDate, {
+                  month: 'short',
+                  day: '2-digit',
+                  year: 'numeric',
+                }),
+            },
+            {
+              key: 'value',
+              label: 'Value',
+              align: 'right',
+              sortable: true,
+              render: (deal) => (
+                <span className="font-display font-bold text-navy-900">
+                  {formatINRCompact(deal.value)}
+                </span>
+              ),
+            },
+            {
+              key: 'stage',
+              label: 'Stage',
+              sortable: true,
+              render: (deal) => (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <select
+                    value={deal.stage}
+                    disabled={!can('deals', 'edit')}
+                    onChange={(e) => moveDealToStage(deal, e.target.value)}
+                    aria-label={`Stage for ${deal.title}`}
+                    className="h-8 rounded-lg border border-edge bg-canvas/60 px-2 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
+                  >
+                    {DEAL_STAGES.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label}
+                      </option>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          );
-        })()
+                  </select>
+                </div>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              align: 'right',
+              render: (deal) => {
+                const nextStage = getNextStage(deal.stage);
+                return (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <RowActionsMenu
+                      label={`Actions for ${deal.title}`}
+                      items={[
+                        {
+                          label: 'View Deal',
+                          icon: Eye,
+                          onClick: () => navigate(`/deals/${deal.id}`),
+                        },
+                        ...(nextStage
+                          ? [
+                              {
+                                label: `Move to ${nextStage}`,
+                                icon: ArrowRight,
+                                hidden: !can('deals', 'edit'),
+                                onClick: () => moveDealToStage(deal, nextStage),
+                              },
+                            ]
+                          : []),
+                        {
+                          label: 'Mark Closed Won',
+                          icon: CheckCircle2,
+                          hidden: !can('deals', 'edit') || deal.stage === 'Closed Won',
+                          onClick: () => moveDealToStage(deal, 'Closed Won'),
+                        },
+                        {
+                          label: 'Mark Closed Lost',
+                          icon: XCircle,
+                          danger: true,
+                          hidden: !can('deals', 'edit') || deal.stage === 'Closed Lost',
+                          onClick: () => moveDealToStage(deal, 'Closed Lost'),
+                        },
+                      ]}
+                    />
+                  </div>
+                );
+              },
+            },
+          ]}
+        />
       ) : (
       <div className={gridClass}>
         {visibleStages.map((stage) => {
