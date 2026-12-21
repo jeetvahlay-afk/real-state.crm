@@ -383,7 +383,7 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={day.toISOString()}
-                      className={`min-h-[108px] p-2 ${inMonth ? 'bg-white' : 'bg-canvas/50'}`}
+                      className={`min-h-[88px] lg:min-h-[108px] p-2 ${inMonth ? 'bg-white' : 'bg-canvas/50'}`}
                     >
                       <div className="mb-1.5 flex items-center justify-between">
                         <span
@@ -430,14 +430,14 @@ export default function CalendarPage() {
 
       {/* Week View */}
       {viewMode === 'week' && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7">
           {weekDays.map((day) => {
             const isToday = isSameDay(day, new Date('2026-12-18'));
             const dayEvents = combinedEvents.filter((ev) => isSameDay(ev.date, day));
             return (
               <div
                 key={day.toISOString()}
-                className={`rounded-xl border bg-white p-3 min-h-[260px] ${
+                className={`rounded-xl border bg-white p-3 min-h-[160px] lg:min-h-[260px] ${
                   isToday ? 'border-teal-600' : 'border-edge'
                 }`}
               >

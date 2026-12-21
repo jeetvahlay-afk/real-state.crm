@@ -21,6 +21,8 @@ export default function Sidebar({
   const navigate = useNavigate();
   const location = useLocation();
   const [openMenus, setOpenMenus] = useState({});
+  const [flyoutId, setFlyoutId] = useState(null);
+  const asideRef = React.useRef(null);
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -49,7 +51,19 @@ export default function Sidebar({
     if (Object.keys(activeParentIds).length > 0) {
       setOpenMenus((prev) => ({ ...prev, ...activeParentIds }));
     }
+    setFlyoutId(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!flyoutId) return undefined;
+    const handleOutside = (e) => {
+      if (asideRef.current && !asideRef.current.contains(e.target)) {
+        setFlyoutId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [flyoutId]);
 
   const toggleMenu = (id) => {
     setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -162,7 +176,7 @@ export default function Sidebar({
                         type="button"
                         onClick={() => {
                           if (isCollapsed) {
-                            navigate(item.children[0].to);
+                            setFlyoutId((prev) => (prev === item.id ? null : item.id));
                           } else {
                             toggleMenu(item.id);
                           }
@@ -219,9 +233,13 @@ export default function Sidebar({
                         )}
                       </AnimatePresence>
 
-                      {/* Collapsed Flyout Submenu */}
+                      {/* Collapsed Flyout Submenu (hover on desktop, tap on touch tablets) */}
                       {isCollapsed && (
-                        <div className="absolute left-full top-0 z-50 ml-2 hidden min-w-[180px] rounded-lg border border-white/10 bg-navy-900 p-1.5 shadow-xl group-hover:block">
+                        <div
+                          className={`absolute left-full top-0 z-50 ml-2 min-w-[180px] rounded-lg border border-white/10 bg-navy-900 p-1.5 shadow-xl ${
+                            flyoutId === item.id ? 'block' : 'hidden group-hover:block'
+                          }`}
+                        >
                           <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-sidebar-label">
                             {item.label}
                           </div>
@@ -256,6 +274,7 @@ export default function Sidebar({
   return (
     <>
       <aside
+        ref={asideRef}
         className={`hidden lg:block shrink-0 bg-navy-950 transition-all duration-200 ${
           collapsed ? 'w-[72px]' : 'w-[248px]'
         }`}

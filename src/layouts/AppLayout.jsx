@@ -5,7 +5,9 @@ import Sidebar from '../components/layout/Sidebar';
 import Topbar from '../components/layout/Topbar';
 
 export default function AppLayout() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1280
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -23,7 +25,7 @@ export default function AppLayout() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-7">
+        <main className="flex-1 px-3 py-4 sm:px-5 sm:py-5 md:px-6 lg:px-7">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 6 }}
