@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Calendar, Layers, MapPin, Plus, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
+import EmptyState from '../../components/common/EmptyState';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -118,7 +119,25 @@ export default function ProjectsPage() {
         </select>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {filteredProjects.length === 0 ? (
+        <EmptyState
+          title="No projects match your filters"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setCityFilter('All');
+                setStatusFilter('All');
+              }}
+              className="rounded-lg border border-edge bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
+            >
+              Reset Filters
+            </button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filteredProjects.map((proj) => {
           const projUnits = units.filter((u) => u.projectId === proj.id);
           const avail = projUnits.filter((u) => u.status === 'Available').length;
@@ -214,7 +233,8 @@ export default function ProjectsPage() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Create New Project">
         <form onSubmit={handleCreate} className="space-y-4">

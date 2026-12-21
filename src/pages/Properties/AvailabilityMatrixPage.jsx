@@ -113,27 +113,44 @@ export default function AvailabilityMatrixPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Matrix Grid */}
         <div className="lg:col-span-8 rounded-xl border border-edge bg-surface p-5">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
-            {visibleUnits.map((unit) => {
-              const isSelected = selectedUnit?.id === unit.id;
-              return (
-                <button
-                  key={unit.id}
-                  type="button"
-                  onClick={() => setSelectedUnitId(unit.id)}
-                  className={`rounded-xl border p-3 text-left transition-all ${
-                    TILE_STYLE[unit.status] || TILE_STYLE.Available
-                  } ${isSelected ? 'ring-2 ring-teal-600' : ''}`}
-                >
-                  <div className="font-display text-sm font-bold">{unit.unitNumber}</div>
-                  <div className="mt-0.5 text-[11px] opacity-80">{unit.config}</div>
-                  <div className="mt-1.5 text-[11px] font-semibold tabular-nums">
-                    {formatINRCompact(unit.price)}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {visibleUnits.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <p className="text-sm font-medium text-ink">No units match these filters.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setProjectId('All');
+                  setStatusFilter('All');
+                  setConfigFilter('All');
+                }}
+                className="mt-3 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
+              {visibleUnits.map((unit) => {
+                const isSelected = selectedUnit?.id === unit.id;
+                return (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => setSelectedUnitId(unit.id)}
+                    className={`rounded-xl border p-3 text-left transition-all ${
+                      TILE_STYLE[unit.status] || TILE_STYLE.Available
+                    } ${isSelected ? 'ring-2 ring-teal-600' : ''}`}
+                  >
+                    <div className="font-display text-sm font-bold">{unit.unitNumber}</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">{unit.config}</div>
+                    <div className="mt-1.5 text-[11px] font-semibold tabular-nums">
+                      {formatINRCompact(unit.price)}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Unit Inspector */}

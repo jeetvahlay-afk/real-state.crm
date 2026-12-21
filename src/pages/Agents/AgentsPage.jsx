@@ -144,7 +144,25 @@ export default function AgentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-edge">
-              {filteredUsers.map((u) => {
+              {filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10 text-center text-xs text-muted">
+                    No advisors match your filters.{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setTeamFilter('All');
+                        setRoleFilter('All');
+                      }}
+                      className="ml-1 font-semibold text-teal-600 hover:underline"
+                    >
+                      Reset
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map((u) => {
                 const role = roles.find((r) => r.id === u.roleId);
                 const team = teams.find((t) => t.id === u.teamId);
                 const leadCount = leads.filter((l) => l.assignedAgentId === u.id).length;
@@ -187,7 +205,7 @@ export default function AgentsPage() {
                     </td>
                   </tr>
                 );
-              })}
+              }))}
             </tbody>
           </table>
         </div>

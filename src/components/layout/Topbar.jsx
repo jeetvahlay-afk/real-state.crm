@@ -50,7 +50,12 @@ export default function Topbar({ onOpenMobileMenu }) {
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      } else if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         setSearchOpen(true);
       } else if (e.key === 'Escape') {
