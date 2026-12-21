@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Download, Eye, Plus, Receipt } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Download, Eye, Plus, Receipt, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
@@ -8,15 +8,31 @@ import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import AccessRestricted from '../../components/common/AccessRestricted';
 import { useCRM } from '../../context/CRMContext';
-import { PAYMENT_METHODS } from '../../constants/crmConfig';
+import { PAYMENT_METHODS, PAYMENT_STATUSES } from '../../constants/crmConfig';
 import { formatDate, formatINR } from '../../utils/formatters';
 
 export default function InvoicesPage() {
   const { payments, bookings, contacts, properties, settings, can, createPaymentInvoice } =
     useCRM();
 
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [createOpen, setCreateOpen] = useState(false);
   const [previewInv, setPreviewInv] = useState(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return payments.filter((p) => {
+      const c = contacts.find((x) => x.id === p.contactId);
+      const matchQ =
+        !q ||
+        p.invoiceNumber.toLowerCase().includes(q) ||
+        (c?.name || '').toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q);
+      const matchS = statusFilter === 'All' || p.status === statusFilter;
+      return matchQ && matchS;
+    });
+  }, [payments, contacts, query, statusFilter]);
 
   const [form, setForm] = useState({
     bookingId: bookings[0]?.id || '',
@@ -157,7 +173,32 @@ export default function InvoicesPage() {
         }
       />
 
-      <DataTable data={payments} columns={columns} />
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-surface p-4 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search invoice #, customer, or description..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          {PAYMENT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <DataTable data={filtered} columns={columns} />
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Generate Invoice">
         <form onSubmit={handleCreate} className="space-y-4">

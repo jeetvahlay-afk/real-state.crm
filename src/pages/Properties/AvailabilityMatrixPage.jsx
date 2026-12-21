@@ -16,11 +16,24 @@ const TILE_STYLE = {
 export default function AvailabilityMatrixPage() {
   const { projects, buildings, units, can, updateUnitStatus } = useCRM();
   const [projectId, setProjectId] = useState(projects[0]?.id || 'All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [configFilter, setConfigFilter] = useState('All');
   const [selectedUnitId, setSelectedUnitId] = useState(units[0]?.id || null);
 
+  const uniqueConfigs = useMemo(
+    () => [...new Set(units.map((u) => u.config).filter(Boolean))],
+    [units]
+  );
+
   const visibleUnits = useMemo(
-    () => (projectId === 'All' ? units : units.filter((u) => u.projectId === projectId)),
-    [units, projectId]
+    () =>
+      units.filter((u) => {
+        const matchP = projectId === 'All' || u.projectId === projectId;
+        const matchS = statusFilter === 'All' || u.status === statusFilter;
+        const matchC = configFilter === 'All' || u.config === configFilter;
+        return matchP && matchS && matchC;
+      }),
+    [units, projectId, statusFilter, configFilter]
   );
 
   const selectedUnit = useMemo(
@@ -44,18 +57,44 @@ export default function AvailabilityMatrixPage() {
       <PageHeader
         title="Availability Matrix"
         actions={
-          <select
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-            className="h-9 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink"
-          >
-            <option value="All">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="h-9 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink"
+            >
+              <option value="All">All Projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-9 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink"
+            >
+              <option value="All">All Statuses</option>
+              {UNIT_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <select
+              value={configFilter}
+              onChange={(e) => setConfigFilter(e.target.value)}
+              className="h-9 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink"
+            >
+              <option value="All">All Configs</option>
+              {uniqueConfigs.map((cfg) => (
+                <option key={cfg} value={cfg}>
+                  {cfg}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
 

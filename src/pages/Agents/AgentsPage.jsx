@@ -1,5 +1,5 @@
-import React from 'react';
-import { Award, UsersRound } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Award, Search, UsersRound } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import AccessRestricted from '../../components/common/AccessRestricted';
@@ -8,6 +8,22 @@ import { formatINRCompact, getInitials } from '../../utils/formatters';
 
 export default function AgentsPage() {
   const { users, teams, roles, leads, deals, siteVisits, can } = useCRM();
+  const [query, setQuery] = useState('');
+  const [teamFilter, setTeamFilter] = useState('All');
+  const [roleFilter, setRoleFilter] = useState('All');
+
+  const filteredUsers = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return users.filter((u) => {
+      const matchQ =
+        !q ||
+        u.name.toLowerCase().includes(q) ||
+        (u.title || '').toLowerCase().includes(q);
+      const matchT = teamFilter === 'All' || u.teamId === teamFilter;
+      const matchR = roleFilter === 'All' || u.roleId === roleFilter;
+      return matchQ && matchT && matchR;
+    });
+  }, [users, query, teamFilter, roleFilter]);
 
   if (!can('network', 'view')) {
     return <AccessRestricted moduleName="Agents & Teams" />;
@@ -69,12 +85,50 @@ export default function AgentsPage() {
       </div>
 
       {/* Advisor Directory & Performance */}
-      <div className="rounded-xl border border-edge bg-white overflow-hidden">
-        <div className="border-b border-edge px-5 py-4 flex items-center gap-2">
-          <Award className="h-4 w-4 text-teal-600" />
-          <h2 className="font-display text-sm font-semibold text-ink">
-            Advisor Workload & Closed Revenue
-          </h2>
+      <div className="rounded-xl border border-edge bg-surface overflow-hidden">
+        <div className="border-b border-edge px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Award className="h-4 w-4 text-teal-600" />
+            <h2 className="font-display text-sm font-semibold text-ink">
+              Advisor Workload &amp; Closed Revenue
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search advisor..."
+                className="h-8 w-44 rounded-lg border border-edge bg-canvas/60 pl-8 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
+              />
+            </div>
+            <select
+              value={teamFilter}
+              onChange={(e) => setTeamFilter(e.target.value)}
+              className="h-8 rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium"
+            >
+              <option value="All">All Teams</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="h-8 rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium"
+            >
+              <option value="All">All Roles</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
@@ -90,7 +144,7 @@ export default function AgentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-edge">
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const role = roles.find((r) => r.id === u.roleId);
                 const team = teams.find((t) => t.id === u.teamId);
                 const leadCount = leads.filter((l) => l.assignedAgentId === u.id).length;

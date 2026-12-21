@@ -13,6 +13,8 @@ export default function LoansPage() {
   const { loans = [], bookings, contacts, can, createLoan, updateLoan } = useCRM();
 
   const [query, setQuery] = useState('');
+  const [bankFilter, setBankFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({
     bookingId: bookings[0]?.id || '',
@@ -26,14 +28,16 @@ export default function LoansPage() {
     const q = query.trim().toLowerCase();
     return loans.filter((ln) => {
       const c = contacts.find((x) => x.id === ln.contactId);
-      return (
+      const matchQ =
         !q ||
         ln.code.toLowerCase().includes(q) ||
         ln.bank.toLowerCase().includes(q) ||
-        c?.name.toLowerCase().includes(q)
-      );
+        (c?.name || '').toLowerCase().includes(q);
+      const matchB = bankFilter === 'All' || ln.bank === bankFilter;
+      const matchS = statusFilter === 'All' || ln.status === statusFilter;
+      return matchQ && matchB && matchS;
     });
-  }, [loans, contacts, query]);
+  }, [loans, contacts, query, bankFilter, statusFilter]);
 
   if (!can('finance', 'view')) {
     return <AccessRestricted />;
@@ -130,8 +134,8 @@ export default function LoansPage() {
         }
       />
 
-      <div className="rounded-xl border border-edge bg-surface p-4">
-        <div className="relative max-w-md">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-surface p-4 sm:grid-cols-4">
+        <div className="relative sm:col-span-2">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
@@ -141,6 +145,32 @@ export default function LoansPage() {
             className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
           />
         </div>
+        <select
+          value={bankFilter}
+          onChange={(e) => setBankFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Banks</option>
+          {['HDFC Bank', 'SBI Home Loans', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra'].map(
+            (b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            )
+          )}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          {['Applied', 'Sanctioned', 'Disbursed'].map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
       </div>
 
       <DataTable data={filtered} columns={columns} />

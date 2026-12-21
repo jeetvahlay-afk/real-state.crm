@@ -14,6 +14,7 @@ export default function HandoverPage() {
     useCRM();
 
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({
     bookingId: bookings[0]?.id || '',
@@ -26,14 +27,15 @@ export default function HandoverPage() {
     return handovers.filter((ho) => {
       const c = contacts.find((x) => x.id === ho.contactId);
       const p = properties.find((x) => x.id === ho.propertyId);
-      return (
+      const matchQ =
         !q ||
         ho.code.toLowerCase().includes(q) ||
-        c?.name.toLowerCase().includes(q) ||
-        p?.title.toLowerCase().includes(q)
-      );
+        (c?.name || '').toLowerCase().includes(q) ||
+        (p?.title || '').toLowerCase().includes(q);
+      const matchS = statusFilter === 'All' || ho.status === statusFilter;
+      return matchQ && matchS;
     });
-  }, [handovers, contacts, properties, query]);
+  }, [handovers, contacts, properties, query, statusFilter]);
 
   if (!can('properties', 'view')) {
     return <AccessRestricted />;
@@ -144,8 +146,8 @@ export default function HandoverPage() {
         }
       />
 
-      <div className="rounded-xl border border-edge bg-surface p-4">
-        <div className="relative max-w-md">
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-surface p-4 sm:flex-row">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
@@ -155,6 +157,18 @@ export default function HandoverPage() {
             className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
           />
         </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          {['Snagging', 'NOC Ready', 'Keys Handed Over'].map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
       </div>
 
       <DataTable data={filtered} columns={columns} />

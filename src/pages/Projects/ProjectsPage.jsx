@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Calendar, Layers, MapPin, Plus } from 'lucide-react';
+import { Building2, Calendar, Layers, MapPin, Plus, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
@@ -12,7 +12,25 @@ import { formatDate } from '../../utils/formatters';
 export default function ProjectsPage() {
   const navigate = useNavigate();
   const { projects, units, buildings, can, createProject } = useCRM();
+  const [query, setQuery] = useState('');
+  const [cityFilter, setCityFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
+
+  const filteredProjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return projects.filter((p) => {
+      const matchQ =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.developer.toLowerCase().includes(q) ||
+        p.locality.toLowerCase().includes(q) ||
+        p.city.toLowerCase().includes(q);
+      const matchC = cityFilter === 'All' || p.city === cityFilter;
+      const matchS = statusFilter === 'All' || p.status === statusFilter;
+      return matchQ && matchC && matchS;
+    });
+  }, [projects, query, cityFilter, statusFilter]);
 
   const [form, setForm] = useState({
     name: '',
@@ -63,8 +81,45 @@ export default function ProjectsPage() {
         }
       />
 
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-surface p-4 sm:grid-cols-4">
+        <div className="relative sm:col-span-2">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects by name, developer, or locality..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
+          />
+        </div>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Cities</option>
+          {CITIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          {PROJECT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {projects.map((proj) => {
+        {filteredProjects.map((proj) => {
           const projUnits = units.filter((u) => u.projectId === proj.id);
           const avail = projUnits.filter((u) => u.status === 'Available').length;
           const soldOrBooked = projUnits.filter(

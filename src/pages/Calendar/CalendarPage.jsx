@@ -21,6 +21,9 @@ export default function CalendarPage() {
 
   const [viewMode, setViewMode] = useState('month'); // month | week | day
   const [cursorDate, setCursorDate] = useState(new Date('2026-12-18T09:00:00'));
+  const [typeFilter, setTypeFilter] = useState('All');
+  const [agentFilter, setAgentFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -44,6 +47,7 @@ export default function CalendarPage() {
       date: new Date(v.scheduledAt),
       status: v.status,
       location: v.location,
+      agentId: v.agentId,
       raw: v,
     }));
 
@@ -57,11 +61,19 @@ export default function CalendarPage() {
         date: new Date(a.dueAt),
         status: a.completed ? 'Completed' : 'Scheduled',
         location: a.actorName,
+        agentId: users.find((u) => u.name === a.actorName)?.id || '',
         raw: a,
       }));
 
-    return [...visits, ...tasks].sort((a, b) => a.date - b.date);
-  }, [siteVisits, activities]);
+    return [...visits, ...tasks]
+      .filter((ev) => {
+        const matchType = typeFilter === 'All' || ev.type === typeFilter;
+        const matchAgent = agentFilter === 'All' || ev.agentId === agentFilter;
+        const matchStatus = statusFilter === 'All' || ev.status === statusFilter;
+        return matchType && matchAgent && matchStatus;
+      })
+      .sort((a, b) => a.date - b.date);
+  }, [siteVisits, activities, users, typeFilter, agentFilter, statusFilter]);
 
   // Build Month Grid
   const monthDays = useMemo(() => {
@@ -170,7 +182,47 @@ export default function CalendarPage() {
           </h2>
         </div>
 
-        <div className="inline-flex rounded-lg border border-edge bg-canvas p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by event type"
+            className="h-8 rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium"
+          >
+            <option value="All">All Types</option>
+            {['Site Visit', 'Follow-up', 'Call', 'Meeting', 'Task'].map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          <select
+            value={agentFilter}
+            onChange={(e) => setAgentFilter(e.target.value)}
+            aria-label="Filter by advisor"
+            className="h-8 rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium"
+          >
+            <option value="All">All Advisors</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
+            className="h-8 rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium"
+          >
+            <option value="All">All Statuses</option>
+            {['Scheduled', 'Confirmed', 'Completed', 'Rescheduled', 'Cancelled'].map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <div className="inline-flex rounded-lg border border-edge bg-canvas p-1">
           {['month', 'week', 'day'].map((mode) => (
             <button
               key={mode}
@@ -184,7 +236,8 @@ export default function CalendarPage() {
             >
               {mode}
             </button>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 

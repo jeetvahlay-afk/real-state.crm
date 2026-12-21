@@ -11,6 +11,8 @@ import { formatDate, formatINRCompact } from '../../utils/formatters';
 export default function BrokersPage() {
   const { brokers, leads, deals, commissions, can, createBroker } = useCRM();
   const [query, setQuery] = useState('');
+  const [cityFilter, setCityFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [selectedBroker, setSelectedBroker] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -31,12 +33,14 @@ export default function BrokersPage() {
 
   const filtered = brokers.filter((b) => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
+    const matchQ =
+      !q ||
       b.name.toLowerCase().includes(q) ||
       b.companyName.toLowerCase().includes(q) ||
-      b.city.toLowerCase().includes(q)
-    );
+      b.city.toLowerCase().includes(q);
+    const matchC = cityFilter === 'All' || b.city === cityFilter;
+    const matchS = statusFilter === 'All' || b.status === statusFilter;
+    return matchQ && matchC && matchS;
   });
 
   const handleCreate = (e) => {
@@ -70,17 +74,38 @@ export default function BrokersPage() {
         }
       />
 
-      <div className="rounded-xl border border-edge bg-white p-4">
-        <div className="relative max-w-md">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-surface p-4 sm:grid-cols-4">
+        <div className="relative sm:col-span-2">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search partner name, firm, or city..."
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
           />
         </div>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Cities</option>
+          {CITIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">

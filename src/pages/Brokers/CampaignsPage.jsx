@@ -14,6 +14,8 @@ export default function CampaignsPage() {
   const { campaigns = [], leads, can, createCampaign, updateCampaign } = useCRM();
 
   const [query, setQuery] = useState('');
+  const [channelFilter, setChannelFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -24,10 +26,13 @@ export default function CampaignsPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return campaigns.filter(
-      (c) => !q || c.name.toLowerCase().includes(q) || c.channel.toLowerCase().includes(q)
-    );
-  }, [campaigns, query]);
+    return campaigns.filter((c) => {
+      const matchQ = !q || c.name.toLowerCase().includes(q) || c.channel.toLowerCase().includes(q);
+      const matchC = channelFilter === 'All' || c.channel === channelFilter;
+      const matchS = statusFilter === 'All' || c.status === statusFilter;
+      return matchQ && matchC && matchS;
+    });
+  }, [campaigns, query, channelFilter, statusFilter]);
 
   if (!can('network', 'view')) {
     return <AccessRestricted />;
@@ -129,8 +134,8 @@ export default function CampaignsPage() {
         }
       />
 
-      <div className="rounded-xl border border-edge bg-surface p-4">
-        <div className="relative max-w-md">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-edge bg-surface p-4 sm:grid-cols-4">
+        <div className="relative sm:col-span-2">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
@@ -140,6 +145,30 @@ export default function CampaignsPage() {
             className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
           />
         </div>
+        <select
+          value={channelFilter}
+          onChange={(e) => setChannelFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Channels</option>
+          {['Meta Ads', 'Google Ads', '99acres', 'Magicbricks', 'Channel Partner'].map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Statuses</option>
+          {['Active', 'Paused', 'Completed'].map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
       </div>
 
       <DataTable data={filtered} columns={columns} />

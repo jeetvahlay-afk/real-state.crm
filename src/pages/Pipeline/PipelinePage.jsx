@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Calendar, CheckCircle2, Eye, Plus, XCircle } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Eye, Plus, Search, XCircle } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import Modal from '../../components/common/Modal';
 import RowActionsMenu from '../../components/common/RowActionsMenu';
@@ -17,6 +17,8 @@ export default function PipelinePage() {
   const { deals, contacts, properties, users, can, updateDeal, createBooking } = useCRM();
 
   const [viewMode, setViewMode] = useState('active');
+  const [query, setQuery] = useState('');
+  const [agentFilter, setAgentFilter] = useState('All');
   const [draggedDealId, setDraggedDealId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
   const [lostModalDeal, setLostModalDeal] = useState(null);
@@ -32,6 +34,21 @@ export default function PipelinePage() {
     }
     return DEAL_STAGES.filter((s) => OPEN_STAGE_IDS.includes(s.id));
   }, [viewMode]);
+
+  const filteredDeals = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return deals.filter((d) => {
+      const c = contacts.find((x) => x.id === d.contactId);
+      const p = properties.find((x) => x.id === d.propertyId);
+      const matchQ =
+        !q ||
+        d.title.toLowerCase().includes(q) ||
+        (c?.name || '').toLowerCase().includes(q) ||
+        (p?.title || '').toLowerCase().includes(q);
+      const matchA = agentFilter === 'All' || d.assignedAgentId === agentFilter;
+      return matchQ && matchA;
+    });
+  }, [deals, contacts, properties, query, agentFilter]);
 
   if (!can('deals', 'view')) {
     return <AccessRestricted />;
@@ -113,10 +130,36 @@ export default function PipelinePage() {
         }
       />
 
+      {/* Filter Bar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-surface p-3.5 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search deals by title, customer, or property..."
+            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 pl-9 pr-3 text-xs focus:border-teal-600 focus:bg-surface focus:outline-none"
+          />
+        </div>
+        <select
+          value={agentFilter}
+          onChange={(e) => setAgentFilter(e.target.value)}
+          className="h-9 rounded-lg border border-edge bg-canvas/60 px-3 text-xs font-medium"
+        >
+          <option value="All">All Advisors</option>
+          {users.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* Responsive Kanban Board */}
       <div className={gridClass}>
         {visibleStages.map((stage) => {
-          const stageDeals = deals.filter((d) => d.stage === stage.id);
+          const stageDeals = filteredDeals.filter((d) => d.stage === stage.id);
           const stageValue = stageDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
           const isDropActive = dragOverStage === stage.id;
 
