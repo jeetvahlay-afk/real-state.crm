@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar as CalendarIcon,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -25,10 +26,21 @@ export default function CalendarPage() {
   const [cursorDate, setCursorDate] = useState(new Date('2026-12-18T09:00:00'));
   const [typeFilter, setTypeFilter] = useState('All');
   const [agentFilter, setAgentFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [dateFilter, setDateFilter] = useState('');
+  const [monthMenuOpen, setMonthMenuOpen] = useState(false);
+  const monthMenuRef = useRef(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    if (!monthMenuOpen) return undefined;
+    const handleOutside = (e) => {
+      if (monthMenuRef.current && !monthMenuRef.current.contains(e.target)) {
+        setMonthMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [monthMenuOpen]);
 
   const [form, setForm] = useState({
     title: '',
@@ -72,16 +84,10 @@ export default function CalendarPage() {
       .filter((ev) => {
         const matchType = typeFilter === 'All' || ev.type === typeFilter;
         const matchAgent = agentFilter === 'All' || ev.agentId === agentFilter;
-        const matchStatus = statusFilter === 'All' || ev.status === statusFilter;
-        const matchDate =
-          !dateFilter ||
-          `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, '0')}-${String(
-            ev.date.getDate()
-          ).padStart(2, '0')}` === dateFilter;
-        return matchType && matchAgent && matchStatus && matchDate;
+        return matchType && matchAgent;
       })
       .sort((a, b) => a.date - b.date);
-  }, [siteVisits, activities, users, typeFilter, agentFilter, statusFilter, dateFilter]);
+  }, [siteVisits, activities, users, typeFilter, agentFilter]);
 
   // Build Month Grid
   const monthDays = useMemo(() => {
@@ -152,47 +158,142 @@ export default function CalendarPage() {
         }
       />
 
-      {/* Toolbar & Filters */}
-      <div className="rounded-xl border border-edge bg-surface p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
+      {/* Single-Row Toolbar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-surface p-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => shiftCursor(-1)}
+            aria-label="Previous period"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-edge bg-surface text-ink hover:bg-canvas transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCursorDate(new Date('2026-12-18T09:00:00'))}
+            className="h-8 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink hover:bg-canvas transition-colors"
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            onClick={() => shiftCursor(1)}
+            aria-label="Next period"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-edge bg-surface text-ink hover:bg-canvas transition-colors"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          <div className="relative ml-1" ref={monthMenuRef}>
             <button
               type="button"
-              onClick={() => shiftCursor(-1)}
-              aria-label="Previous period"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-edge bg-surface text-ink hover:bg-canvas transition-colors"
+              onClick={() => setMonthMenuOpen((o) => !o)}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-display text-sm sm:text-base font-bold text-ink hover:bg-canvas transition-colors"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <span className="truncate">
+                {viewMode === 'day'
+                  ? cursorDate.toLocaleDateString('en-IN', {
+                      weekday: 'short',
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : monthTitle}
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
             </button>
+
+            {monthMenuOpen && (
+              <div className="absolute left-0 top-full z-40 mt-1.5 w-60 rounded-xl border border-edge bg-white p-3 shadow-xl">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <select
+                    value={cursorDate.getFullYear()}
+                    onChange={(e) => {
+                      const next = new Date(cursorDate);
+                      next.setFullYear(Number(e.target.value));
+                      setCursorDate(next);
+                    }}
+                    aria-label="Select year"
+                    className="h-8 w-full rounded-lg border border-edge bg-canvas/60 px-2 text-xs font-semibold text-ink focus:border-teal-600 focus:outline-none"
+                  >
+                    {YEARS.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {MONTHS.map((m, idx) => {
+                    const active = cursorDate.getMonth() === idx;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          const next = new Date(cursorDate);
+                          next.setMonth(idx);
+                          setCursorDate(next);
+                          setMonthMenuOpen(false);
+                        }}
+                        className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-teal-600 text-white'
+                            : 'text-ink hover:bg-canvas'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by event type"
+            className="h-8 flex-1 sm:flex-initial rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
+          >
+            <option value="All">All Types</option>
+            {['Site Visit', 'Follow-up', 'Call', 'Meeting', 'Task'].map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={agentFilter}
+            onChange={(e) => setAgentFilter(e.target.value)}
+            aria-label="Filter by advisor"
+            className="h-8 flex-1 sm:flex-initial rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
+          >
+            <option value="All">All Advisors</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+
+          {(typeFilter !== 'All' || agentFilter !== 'All') && (
             <button
               type="button"
               onClick={() => {
-                setDateFilter('');
-                setCursorDate(new Date('2026-12-18T09:00:00'));
+                setTypeFilter('All');
+                setAgentFilter('All');
               }}
-              className="h-8 rounded-lg border border-edge bg-surface px-3 text-xs font-semibold text-ink hover:bg-canvas transition-colors"
+              className="h-8 rounded-lg px-2 text-xs font-semibold text-teal-600 hover:bg-teal-600/10"
             >
-              Today
+              Reset
             </button>
-            <button
-              type="button"
-              onClick={() => shiftCursor(1)}
-              aria-label="Next period"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-edge bg-surface text-ink hover:bg-canvas transition-colors"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <h2 className="ml-2 font-display text-sm sm:text-base font-bold text-ink truncate">
-              {viewMode === 'day'
-                ? cursorDate.toLocaleDateString('en-IN', {
-                    weekday: 'long',
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : monthTitle}
-            </h2>
-          </div>
+          )}
 
           <div className="inline-flex w-full sm:w-auto rounded-lg border border-edge bg-canvas p-0.5">
             {['month', 'week', 'day'].map((mode) => (
@@ -200,7 +301,7 @@ export default function CalendarPage() {
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
-                className={`flex-1 sm:flex-initial rounded-md px-3.5 py-1.5 text-xs font-semibold capitalize transition-all ${
+                className={`flex-1 sm:flex-initial rounded-md px-3 py-1 text-xs font-semibold capitalize transition-all ${
                   viewMode === mode
                     ? 'bg-surface text-teal-600 shadow-2xs'
                     : 'text-muted hover:text-ink'
@@ -211,112 +312,6 @@ export default function CalendarPage() {
             ))}
           </div>
         </div>
-
-        <div className="grid grid-cols-2 gap-2.5 border-t border-edge pt-3 sm:grid-cols-3 lg:grid-cols-6">
-          <input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => {
-              const val = e.target.value;
-              setDateFilter(val);
-              if (val) {
-                setCursorDate(new Date(`${val}T09:00:00`));
-              }
-            }}
-            aria-label="Filter by date"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          />
-          <select
-            value={cursorDate.getMonth()}
-            onChange={(e) => {
-              setDateFilter('');
-              const next = new Date(cursorDate);
-              next.setMonth(Number(e.target.value));
-              setCursorDate(next);
-            }}
-            aria-label="Select month"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          >
-            {MONTHS.map((m, idx) => (
-              <option key={m} value={idx}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select
-            value={cursorDate.getFullYear()}
-            onChange={(e) => {
-              setDateFilter('');
-              const next = new Date(cursorDate);
-              next.setFullYear(Number(e.target.value));
-              setCursorDate(next);
-            }}
-            aria-label="Select year"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          >
-            {YEARS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by event type"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          >
-            <option value="All">All Types</option>
-            {['Site Visit', 'Follow-up', 'Call', 'Meeting', 'Task'].map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <select
-            value={agentFilter}
-            onChange={(e) => setAgentFilter(e.target.value)}
-            aria-label="Filter by advisor"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          >
-            <option value="All">All Advisors</option>
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filter by status"
-            className="h-9 w-full rounded-lg border border-edge bg-canvas/60 px-2.5 text-xs font-medium text-ink focus:border-teal-600 focus:bg-surface focus:outline-none"
-          >
-            <option value="All">All Statuses</option>
-            {['Scheduled', 'Confirmed', 'Completed', 'Rescheduled', 'Cancelled'].map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-        {(dateFilter || typeFilter !== 'All' || agentFilter !== 'All' || statusFilter !== 'All') && (
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span>{combinedEvents.length} matching events</span>
-            <button
-              type="button"
-              onClick={() => {
-                setDateFilter('');
-                setTypeFilter('All');
-                setAgentFilter('All');
-                setStatusFilter('All');
-              }}
-              className="font-semibold text-teal-600 hover:underline"
-            >
-              Reset filters
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Month View */}
